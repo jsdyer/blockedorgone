@@ -22,5 +22,9 @@
     "mode": "snapshot",
     "detail": "OONI Web Connectivity supplies historical daily counts and linked measurements. Canadian Wikipedia and Discord snapshots refresh daily.",
     "cadence": "Daily"
+  },
+  "result_directory": {
+    "path": "domains/",
+    "title": "OONI website measurement directory"
   }
 }

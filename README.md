@@ -1,7 +1,7 @@
 # Blocked or Gone?
 
 <!-- coolcode:guide -->
-Filter the saved OONI cases by website and country, then choose a measurement period to compare daily outcomes and gaps. Each hostname has a shareable evidence page with its UTC dates, counts and original source links. The lookup form opens OONI Explorer for other domains.
+Filter the saved OONI cases by website and country, then choose a measurement period to compare daily outcomes and gaps. Browse all websites and UTC periods in the [domain directory](https://coolcode.ca/blockedorgone/domains/). Each hostname has a shareable evidence page with its UTC dates, counts and original source links. The lookup form opens OONI Explorer for other domains.
 <!-- /coolcode:guide -->
 
 A CoolCode.ca research tool for exploring internet interference measurements. The library covers Wikipedia, Instagram, Twitter/X, Deutsche Welle, TikTok, Telegram, Discord and the Zawya cinema site. Historical periods span Brazil, Canada, Egypt, Ethiopia, Nepal, Pakistan, Russia and Türkiye. Canada also has rolling Discord and Wikipedia views. Each chart links to its period, daily evidence and any linked examples in OONI Explorer. The lookup form opens a source search for any domain and an optional country or UTC date range.

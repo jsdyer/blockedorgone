@@ -32,7 +32,11 @@ class DomainGuideTests(unittest.TestCase):
             self.assertIn("through 2024-01-02", guide)
             self.assertFalse((dist / "domains/missing.example.org").exists())
             routes = [n.text for n in ElementTree.parse(dist / "sitemap.xml").iterfind(".//{*}loc")]
-            self.assertEqual(routes, [BASE, BASE + "domains/example.org/"])
+            self.assertEqual(routes, [BASE, BASE + "domains/", BASE + "domains/example.org/"])
+            directory = (dist / "domains/index.html").read_text()
+            self.assertIn('href="./example.org/"', directory)
+            self.assertIn('Brazil · 2024-01-01 through 2024-01-02 UTC', directory)
+            self.assertIn('href="./domains/"', (dist / "index.html").read_text())
 
     def test_configured_cases_have_source_measurements_and_correct_dates(self):
         cases = json.loads((ROOT / "data/cases.json").read_text())
