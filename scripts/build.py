@@ -10,6 +10,8 @@ from urllib.error import URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+from domain_guides import write_guides
+
 ROOT = Path(__file__).resolve().parents[1]
 API = "https://api.ooni.io/api/v1/"
 OUTCOMES = ("ok", "anomaly", "confirmed", "failure")
@@ -116,6 +118,7 @@ def main():
     checks = {case["id"]: case.get("capturedAt") for case in output if "days" in case}
     oldest = min(checks.values()) if checks and all(checks.values()) else None
     (dist / "data-status.json").write_text(json.dumps({"oldest_retrieval": oldest, "rolling_cases": checks}) + "\n", encoding="utf8")
+    write_guides(dist, output)
     print(f"Built {dist}")
 
 

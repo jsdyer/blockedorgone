@@ -1,5 +1,83 @@
 [
   {
+    "id": "wikipedia-pk",
+    "domain": "www.wikipedia.org",
+    "country": "Pakistan",
+    "code": "PK",
+    "since": "2023-01-26",
+    "until": "2023-02-12",
+    "description": "OONI documented a disruption to Wikipedia in February 2023. The saved portal measurements begin on February 1; the earlier days in this window have no tests.",
+    "sampleMeasurements": true,
+    "report": "https://explorer.ooni.org/findings/2023-pakistan-blocked-wikipedia",
+    "eventDate": "2023-02-01"
+  },
+  {
+    "id": "instagram-tr",
+    "domain": "www.instagram.com",
+    "country": "Türkiye",
+    "code": "TR",
+    "since": "2024-07-27",
+    "until": "2024-08-15",
+    "description": "OONI documented Instagram interference on several Turkish networks in early August 2024. The period includes observations on either side of that finding.",
+    "sampleMeasurements": true,
+    "report": "https://explorer.ooni.org/findings/2024-turkiye-blocked-instagram",
+    "eventDate": "2024-08-02"
+  },
+  {
+    "id": "twitter-br",
+    "domain": "twitter.com",
+    "country": "Brazil",
+    "code": "BR",
+    "since": "2024-08-24",
+    "until": "2024-09-08",
+    "description": "Compare testing of the twitter.com hostname around the August 2024 restriction documented by OONI. Its report also follows access into October.",
+    "sampleMeasurements": true,
+    "report": "https://explorer.ooni.org/findings/2024-brazil-blocked-twitter-x",
+    "eventDate": "2024-08-31"
+  },
+  {
+    "id": "deutsche-welle-pk",
+    "domain": "www.dw.com",
+    "country": "Pakistan",
+    "code": "PK",
+    "since": "2023-01-10",
+    "until": "2023-01-26",
+    "description": "OONI investigated disruptions to Deutsche Welle in Pakistan. This selection follows the news site through the January dates discussed in its finding.",
+    "sampleMeasurements": true,
+    "report": "https://explorer.ooni.org/findings/2023-pakistan-started-blocking-deutsche-welle-dw",
+    "eventDate": "2023-01-16"
+  },
+  {
+    "id": "tiktok-np",
+    "domain": "www.tiktok.com",
+    "country": "Nepal",
+    "code": "NP",
+    "since": "2023-11-20",
+    "until": "2023-12-01",
+    "description": "OONI documented sparse testing of TikTok’s website in late November 2023. Days without tests are shown so that gaps remain visible.",
+    "sampleMeasurements": true,
+    "report": "https://explorer.ooni.org/findings/2023-nepal-blocked-tiktok"
+  },
+  {
+    "id": "telegram-et",
+    "domain": "telegram.org",
+    "country": "Ethiopia",
+    "code": "ET",
+    "since": "2023-02-10",
+    "until": "2023-03-01",
+    "description": "OONI documented disruptions to several social platforms in Ethiopia in early 2023. This series covers the Telegram website during the February period it analyzed.",
+    "sampleMeasurements": true,
+    "report": "https://explorer.ooni.org/findings/2023-ethiopia-blocked-social-media-amid-church-split-tensions"
+  },
+  {
+    "id": "wikipedia-ca",
+    "country": "Canada",
+    "code": "CA",
+    "domain": "www.wikipedia.org",
+    "days": 31,
+    "description": "Recent OONI Web Connectivity measurements for Wikipedia’s portal from participating Canadian networks. The sample varies as volunteers run tests."
+  },
+  {
     "id": "discord-tr",
     "country": "Türkiye",
     "code": "TR",

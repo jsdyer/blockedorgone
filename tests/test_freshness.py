@@ -9,6 +9,7 @@ class FreshnessTests(unittest.TestCase):
     def test_failed_refresh_retains_rolling_capture_date_and_ignores_historical_case(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); (root/"data").mkdir(); (root/"site").mkdir()
+            (root/"site/index.html").write_text("<main><!-- coverage-summary --><!-- domain-guides --></main>")
             cases=[{"id":"fixed"},{"id":"rolling","days":7}]
             snapshots={"fixed":{"capturedAt":"2020-01-01T00:00:00Z"},"rolling":{"capturedAt":"2026-11-20T00:00:00Z"}}
             (root/"data/cases.json").write_text(json.dumps(cases))

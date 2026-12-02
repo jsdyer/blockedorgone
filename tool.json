@@ -1,13 +1,17 @@
 {
   "id": "blockedorgone",
   "title": "Blocked or Gone?",
-  "description": "Investigate interference and test coverage in public OONI measurements.",
+  "description": "Compare OONI website measurements by domain, country and date, including Wikipedia, Instagram, Discord and independent media.",
   "category": "liminal-tools",
   "tags": [
     "censorship",
     "network",
     "interference",
-    "ooni"
+    "ooni",
+    "Wikipedia",
+    "Instagram",
+    "Discord",
+    "website access"
   ],
   "icon": "wifi-off",
   "url": "/blockedorgone/",
@@ -16,7 +20,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "OONI case studies supply the historical measurements, and a daily check updates the Canadian Discord example.",
+    "detail": "OONI Web Connectivity supplies historical daily counts and linked measurements. Canadian Wikipedia and Discord snapshots refresh daily.",
     "cadence": "Daily"
   }
 }

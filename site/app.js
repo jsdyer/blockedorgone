@@ -10,6 +10,7 @@ const outcomes = [
 ];
 const count = (row) => outcomes.reduce((total, outcome) => total + row[outcome.key], 0);
 let activeCase;
+let library = [];
 let rows = [];
 let selected = 0;
 
@@ -179,7 +180,9 @@ function showCase(caseData) {
   if (!caseData.eventDate) {
     rows.forEach((row, index) => { if (count(row)) selected = index; });
   }
-  byId("case-list").querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.id === caseData.id)));
+  byId("case-picker").value = caseData.id;
+  byId("permalink").href = `?case=${encodeURIComponent(caseData.id)}#cases`;
+  byId("domain-page").href = `./domains/${caseData.domain}/`;
   byId("case-meta").textContent = `${caseData.country} (${caseData.code}) · ${dateLabel(caseData.since)} – ${dateLabel(nextDay(caseData.until, -1))} UTC`;
   byId("case-title").textContent = caseData.domain;
   byId("case-description").textContent = caseData.description;
@@ -199,21 +202,46 @@ function showCase(caseData) {
   showExamples();
 }
 
+function filterCases(preferred) {
+  const domain = byId("domain-filter").value;
+  const country = byId("country-filter").value;
+  const results = library.filter(item => (!domain || item.domain === domain) && (!country || item.code === country));
+  const picker = byId("case-picker");
+  picker.replaceChildren(...results.map(item => new Option(
+    `${item.domain} · ${item.country} · ${item.days ? "Rolling " + item.days + " days" : dateLabel(item.since)}`, item.id
+  )));
+  picker.disabled = !results.length;
+  byId("case-panel").hidden = !results.length;
+  byId("clear-filters").disabled = !domain && !country;
+  byId("filter-summary").textContent = results.length
+    ? `${results.length} saved ${results.length === 1 ? "period" : "periods"} match these filters.`
+    : "No saved periods match these filters. Clear a filter or try the OONI lookup below.";
+  if (results.length) showCase(results.find(item => item.id === preferred) || results[0]);
+}
+
 async function loadCases() {
   try {
     const response = await fetch("./snapshots.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const cases = await response.json();
-    for (const caseData of cases) {
-      const button = element("button", "case-button");
-      button.type = "button";
-      button.dataset.id = caseData.id;
-      button.append(element("span", "case-country", caseData.country), element("strong", "", caseData.domain), element("span", "case-window", caseData.days ? `Recent ${caseData.days} days` : dateLabel(caseData.since)));
-      button.addEventListener("click", () => showCase(caseData));
-      byId("case-list").append(button);
+    library = await response.json();
+    for (const domain of [...new Set(library.map(item => item.domain))].sort()) {
+      byId("domain-filter").add(new Option(domain, domain));
     }
+    const countries = new Map(library.map(item => [item.country, item.code]));
+    for (const country of [...countries.keys()].sort()) {
+      byId("country-filter").add(new Option(country, countries.get(country)));
+    }
+    for (const id of ["domain-filter", "country-filter"]) {
+      byId(id).addEventListener("change", () => filterCases(activeCase?.id));
+    }
+    byId("case-picker").addEventListener("change", () => showCase(library.find(item => item.id === byId("case-picker").value)));
+    byId("clear-filters").addEventListener("click", () => {
+      byId("domain-filter").value = "";
+      byId("country-filter").value = "";
+      filterCases();
+    });
     showLegend();
-    showCase(cases[0]);
+    filterCases(new URLSearchParams(location.search).get("case"));
     byId("load-status").hidden = true;
     byId("workspace").hidden = false;
   } catch (error) {

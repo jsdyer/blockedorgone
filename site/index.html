@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore OONI measurements of internet interference and look up the evidence in OONI Explorer.">
+  <meta name="description" content="Compare saved OONI website measurements by domain, country and date. Explore daily anomalies, confirmed results and gaps, or look up another domain.">
   <meta name="theme-color" content="#17201c">
   <title>Internet blocking measurements from OONI · CoolCode</title>
   <link rel="canonical" href="https://coolcode.ca/blockedorgone/">
@@ -21,7 +21,8 @@
     <div class="wrap hero">
       <div>
         <h1>Blocked or<br>gone<span>?</span></h1>
-        <p>When a website stops loading, follow the network evidence. Explore historical tests of internet access and trace each result back to OONI.</p>
+        <p>Compare what participating networks reported for the same website on different days. Every case links to the original OONI measurements.</p>
+        <p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p>
         <a class="button primary" href="#cases">Explore the cases <span aria-hidden="true">↓</span></a>
       </div>
       <aside class="hero-note"><span class="pulse" aria-hidden="true"></span><strong>Open Observatory of Network Interference</strong><p>Public Web Connectivity tests run from networks around the world.</p><a href="https://ooni.org/nettest/web-connectivity/">How the tests work ↗</a></aside>
@@ -29,17 +30,23 @@
   </header>
   <main class="wrap main" id="main">
     <section id="cases" aria-labelledby="cases-heading">
-      <div class="section-head"><h2 id="cases-heading">Case library</h2><p>Compare what OONI observed across countries and dates.</p></div>
+      <div class="section-head"><h2 id="cases-heading">Case library</h2><p><!-- coverage-summary --></p></div>
       <p class="notice" id="load-status" role="status">Loading measurement snapshots…</p>
-      <noscript><p class="notice">JavaScript is required for the case library. Visit <a href="https://explorer.ooni.org/search">OONI Explorer</a> to browse the source measurements.</p></noscript>
+      <noscript><p class="notice">Read the domain summaries below without JavaScript, or visit <a href="https://explorer.ooni.org/search">OONI Explorer</a> to browse the source measurements.</p></noscript>
       <div class="workspace" id="workspace" hidden>
-        <div id="case-list" class="case-list" role="group" aria-label="Measurement cases"></div>
-        <article class="panel" aria-labelledby="case-title">
+        <div class="case-filters">
+          <label>Website <select id="domain-filter"><option value="">All websites</option></select></label>
+          <label>Country <select id="country-filter"><option value="">All countries</option></select></label>
+          <label>Measurement period <select id="case-picker"></select></label>
+          <p id="filter-summary" role="status"></p>
+          <button id="clear-filters" type="button">Clear filters</button>
+        </div>
+        <article class="panel" id="case-panel" aria-labelledby="case-title">
           <div class="panel-intro">
             <div class="case-meta" id="case-meta"></div>
             <h3 id="case-title"></h3>
             <p id="case-description"></p>
-            <a id="report-link" hidden>Read OONI’s finding ↗</a>
+            <a id="permalink">Link to this case</a> · <a id="domain-page">Domain evidence</a> <a id="report-link" hidden>Read OONI’s finding ↗</a>
           </div>
           <div class="metrics" id="metrics" aria-label="Period totals"></div>
           <div class="plot-header">
@@ -59,6 +66,7 @@
         </article>
       </div>
     </section>
+    <!-- domain-guides -->
     <section class="lookup" id="lookup" aria-labelledby="lookup-heading">
       <div>
         <h2 id="lookup-heading">Look up any domain</h2>
