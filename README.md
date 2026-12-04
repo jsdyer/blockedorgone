@@ -1,12 +1,18 @@
 # Blocked or Gone?
 
 <!-- coolcode:guide -->
-Filter the saved OONI cases by website and country, then choose a measurement period to compare daily outcomes and gaps. Browse all websites and UTC periods in the domain directory. Each hostname has a shareable evidence page with its UTC dates, counts and original source links. The lookup form opens OONI Explorer for other domains.
+Compare Internet Archive tests in Indonesia and Canada around May 26, 2025. Choose an individual network or compare two networks in the same case. Shared-day totals use only dates tested on both sides. Open the original OONI measurements or download the daily counts, including coverage gaps.
 <!-- /coolcode:guide -->
 
-[Browse the domain directory](https://coolcode.ca/blockedorgone/domains/).
+[Browse websites](https://coolcode.ca/blockedorgone/domains/) or [browse countries](https://coolcode.ca/blockedorgone/countries/).
 
-A CoolCode.ca research tool for exploring internet interference measurements. The library covers Wikipedia, Instagram, Twitter/X, Deutsche Welle, TikTok, Telegram, Discord and the Zawya cinema site. Historical periods span Brazil, Canada, Egypt, Ethiopia, Nepal, Pakistan, Russia and Türkiye. Canada also has rolling Discord and Wikipedia views. Each chart links to its period, daily evidence and any linked examples in OONI Explorer. The lookup form opens a source search for any domain and an optional country or UTC date range.
+Explore OONI Web Connectivity measurements for specific hostnames and UTC periods. The historical library includes matched Canadian observations where tests exist, alongside cases such as Internet Archive access in Indonesia, Telegram in India and several social platforms in Guinea. The rolling Canadian selection includes GitHub, CBC, Canada.ca, the Internet Archive and other websites. Testing the website does not establish the status of its mobile app.
+
+Select a comparison period that overlaps the first. Both charts follow the first period and share one scale. Use the date picker, bars or arrow keys to inspect a day. The common-day table pools all tests on dates tested on both sides. It includes failed tests in the denominator. The event split covers the first selection only and uses the date highlighted in the linked OONI finding. No comparison establishes causality or national availability.
+
+The link beside the CSV button includes the selected networks, case IDs, day and display mode. Rolling links follow the current capture. Save a CSV to preserve the observed values. Empty counts mean there were no measurements or that the day fell outside the period, as identified in the coverage column. A measured zero remains zero.
+
+Filtering runs locally against saved public aggregates. Opening a source link or submitting a lookup sends the selected parameters to OONI. The form extracts the hostname from a URL. DNS Lens receives the hostname for a separate optional current lookup. The page never connects to a tested site.
 
 ## Develop and deploy
 
@@ -21,9 +27,14 @@ By default builds re-fetch the rolling Canadian cases. The historical cases use 
 
 ## Expand or customize
 
-Add an entry to `data/cases.json` with a stable ID, the exact measured hostname, country name and ISO code, and either an inclusive `since` and exclusive `until` date or a rolling `days` count. Link the OONI finding when one exists. Check that the source returns measurements for this hostname and period, then refresh the seed and run the offline build. Verified domains appear automatically in the filters, static evidence pages and project sitemap. Keep cases for different hostnames distinct even when they represent the same service. URLs saved with `?case=ID#cases` reopen that chart.
+Add an entry to `data/cases.json` with a stable ID, the exact measured hostname, country name and ISO code, and either an inclusive `since` and exclusive `until` date or a rolling `days` count. Link the OONI finding when one exists. Optionally add a `featured` link label, a matching `compare` case ID and `default: true` on the preferred initial case. Check that the source returns measurements for this hostname and period, then refresh the seed and run the offline build. Verified domains appear automatically in the filters, static evidence pages and project sitemap. Keep cases for different hostnames distinct even when they represent the same service. URLs saved with `?case=ID#cases` reopen that chart.
+
+Run `python3 -m unittest discover -s tests -v` and `node --check site/app.js`. After the offline build, run `python3 tests/browser_smoke.py` with Playwright and Chromium installed. Set `CHROMIUM_PATH` for an existing browser. Commit the configuration, validated seed, source and tests together and push to main. The Pages workflow updates rolling cases and publishes the domain and country guides in `sitemap.xml`. Check `data-status.json` and a comparison after deployment.
 
 ## Data and interpretation
+
+The optional second aggregation groups by probe ASN and UTC day. The builder keeps the network breakdown only when every outcome on every day sums to the independent daily totals. Missing or inconsistent breakdowns leave the aggregate available. Network number zero represents unlisted observations and its evidence links open the whole country selection. In the saved JSON, each network maps dates to counts in the order `ok, anomaly, confirmed, failure`. These are networks where tests ran. They can differ from the network hosting the website.
+
 
 - Source: [OONI API](https://api.ooni.io/), JSON v1 aggregation and measurement metadata endpoints. See [OONI data access](https://docs.ooni.org/data/) and the [Web Connectivity methodology](https://ooni.org/nettest/web-connectivity/).
 - This build selects daily counts for the configured domains, countries and time windows. It keeps OONI’s mutually exclusive aggregate labels and includes sparse dates as gaps in the charts and static daily tables. The static domain summaries and site map are built from saved periods with at least one measurement. Example links retain source measurement IDs and a small amount of descriptive metadata. The API is intended for lightweight queries. Arbitrary searches run on OONI Explorer.

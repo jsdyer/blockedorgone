@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare saved OONI website measurements by domain, country and date. Explore daily anomalies, confirmed results and gaps, or look up another domain.">
+  <meta name="description" content="Compare website blocking measurements by country, network and UTC day. Inspect OONI evidence, chart matched dates and download daily counts.">
   <meta name="theme-color" content="#17201c">
   <title>Internet blocking measurements from OONI · CoolCode</title>
   <link rel="canonical" href="https://coolcode.ca/blockedorgone/">
@@ -16,12 +16,12 @@
   <header class="masthead">
     <div class="wrap top">
       <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
-      <nav aria-label="On this page"><a href="#cases">Case library</a><a href="#lookup">Look up a domain</a></nav>
+      <nav aria-label="On this page"><a href="#cases">Case library</a><a href="./countries/">Countries</a><a href="#lookup">Look up a domain</a></nav>
     </div>
     <div class="wrap hero">
       <div>
         <h1>Blocked or<br>gone<span>?</span></h1>
-        <p>Compare what participating networks reported for the same website on different days. Every case links to the original OONI measurements.</p>
+        <p>Was the same website reachable elsewhere that day? Compare OONI tests across countries and individual networks, then open the measurements behind each result.</p>
         <p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p>
         <a class="button primary" href="#cases">Explore the cases <span aria-hidden="true">↓</span></a>
       </div>
@@ -31,6 +31,8 @@
   <main class="wrap main" id="main">
     <section id="cases" aria-labelledby="cases-heading">
       <div class="section-head"><h2 id="cases-heading">Case library</h2><p><!-- coverage-summary --></p></div>
+      <p class="starters"><!-- featured --></p>
+      <!-- rolling-overview -->
       <p class="notice" id="load-status" role="status">Loading measurement snapshots…</p>
       <noscript><p class="notice">Read the domain summaries below without JavaScript, or visit <a href="https://explorer.ooni.org/search">OONI Explorer</a> to browse the source measurements.</p></noscript>
       <div class="workspace" id="workspace" hidden>
@@ -48,20 +50,38 @@
             <p id="case-description"></p>
             <a id="permalink">Link to this case</a> · <a id="domain-page">Domain evidence</a> <a id="report-link" hidden>Read OONI’s finding ↗</a>
           </div>
+          <p class="notice" id="restore-note" hidden></p><div class="pair-controls">
+            <label>First network <select id="network"></select></label>
+            <label>Compare on overlapping dates <select id="compare"></select></label>
+            <label id="other-label">Second network <select id="other-network"></select></label>
+          </div>
+          <p class="hint">A network number identifies the network running a test. Choose the same case twice to compare two networks. The chart keeps the first period’s dates. A gap means no tests were recorded. Different test volumes and participating networks can change the percentages.</p>
+          <p id="comparison-note" class="hint"></p>
+          <details id="network-list"><summary>Compare networks in the first period</summary><p class="hint">Each row covers one tested network over the full period. Select its number to inspect daily results. The number identifies the network where the test ran, regardless of who operates the website.</p><div class="table-scroll" id="network-table"></div></details>
           <div class="metrics" id="metrics" aria-label="Period totals"></div>
+          <div id="comparison-totals"></div>
           <div class="plot-header">
             <h4>Daily outcomes</h4>
-            <label class="view-label">Display <select id="view"><option value="count">Test count</option><option value="share">% of daily tests</option></select></label>
+            <label class="view-label">Display <select id="view"><option value="share">% of daily tests</option><option value="count">Test count</option></select></label>
           </div>
           <p id="event-note" class="event-note" hidden></p>
           <div id="legend" class="legend" aria-label="Chart legend"></div>
+          <strong id="first-caption" class="chart-label"></strong>
           <div id="chart" class="chart" role="group" aria-label="Daily outcome chart. Select a date to see details. Use left and right arrows to move between dates."></div>
+          <div id="second-panel" hidden>
+            <strong id="second-caption" class="chart-label"></strong>
+            <div id="second-chart" class="chart" role="group" aria-label="Comparison chart. Use the arrow keys to select a shared date."></div>
+          </div>
           <div class="selection" id="selection" aria-live="polite">
             <div><strong id="selection-date"></strong><div id="selection-outcomes"></div></div>
             <a id="day-link">Inspect day in OONI ↗</a>
           </div>
+          <div class="selection" id="second-selection" hidden></div>
+          <p class="hint">Links to rolling cases follow the latest window. Download the CSV to keep today’s values.</p><p id="date-tools"><label>Inspect UTC day <input type="date" id="inspect-day"></label> <button class="button dark" id="download" type="button">Download daily CSV</button> <a id="share-view">Link to this day and comparison</a></p>
+          <div id="before-after"></div>
           <details class="table-details"><summary>View daily counts as a table</summary><div class="table-scroll" id="table"></div></details>
           <details class="table-details" id="examples" hidden><summary>Open example measurements</summary><ul id="example-list"></ul></details>
+          <p class="hint"><a id="dns-now">Check current answers in DNS Lens</a>. This opens a prefilled name. A lookup there measures present DNS responses separately from the historical OONI tests.</p>
           <footer class="case-footer"><span id="snapshot"></span><a id="case-link">Open the full period in OONI ↗</a></footer>
         </article>
       </div>
@@ -70,7 +90,7 @@
     <section class="lookup" id="lookup" aria-labelledby="lookup-heading">
       <div>
         <h2 id="lookup-heading">Look up any domain</h2>
-        <p>Open a filtered search in OONI Explorer. A URL is searched by its hostname.</p>
+        <p>Open a filtered search in OONI Explorer. Only the hostname from a URL is included. The search sends that name and your selected filters to OONI. Browsing the saved charts makes no request to the tested website.</p>
       </div>
       <form id="lookup-form" action="https://explorer.ooni.org/search">
         <input type="hidden" name="test_name" value="web_connectivity">

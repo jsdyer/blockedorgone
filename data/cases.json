@@ -87,7 +87,9 @@
     "eventDate": "2024-10-08",
     "description": "OONI reported that its tests began showing signs of restrictions on Discord in Türkiye on October 8, 2024. Compare the measurements around that date with the Russia case.",
     "report": "https://explorer.ooni.org/findings/2025-turkiye-blocked-discord",
-    "sampleMeasurements": true
+    "sampleMeasurements": true,
+    "featured": "Discord in Türkiye and Russia",
+    "compare": "discord-ru"
   },
   {
     "id": "discord-ru",
@@ -118,8 +120,10 @@
     "domain": "zawia3.com",
     "since": "2025-02-01",
     "until": "2025-03-01",
-    "description": "A month of tests targeting the Cairo cinema Zawya’s website, with gaps on days for which OONI returned no measurements.",
-    "sampleMeasurements": true
+    "description": "OONI investigated access to the Egyptian independent news outlet Zawia3. This February window includes dates without tests.",
+    "sampleMeasurements": true,
+    "eventDate": "2025-02-16",
+    "report": "https://explorer.ooni.org/findings/2025-egypt-blocked-independent-media-outlet-zawia3"
   },
   {
     "id": "discord-ca",
@@ -128,5 +132,366 @@
     "domain": "discord.com",
     "days": 31,
     "description": "A rolling view of tests targeting Discord from Canadian networks. Sparse or missing dates reflect OONI’s coverage, with results drawn only from networks on which tests ran."
+  },
+  {
+    "id": "archive-id",
+    "domain": "archive.org",
+    "code": "ID",
+    "country": "Indonesia",
+    "since": "2025-05-20",
+    "until": "2025-06-05",
+    "eventDate": "2025-05-26",
+    "report": "https://explorer.ooni.org/findings/2025-indonesia-blocked-access-to-the-internet-archive",
+    "description": "OONI documented a short disruption to the Internet Archive in Indonesia. Follow the days around May 26 and compare the same hostname from Canada.",
+    "sampleMeasurements": true,
+    "featured": "Internet Archive in Indonesia and Canada",
+    "compare": "archive-id-reference-ca",
+    "default": true
+  },
+  {
+    "id": "duckduckgo-id",
+    "domain": "duckduckgo.com",
+    "code": "ID",
+    "country": "Indonesia",
+    "since": "2024-07-18",
+    "until": "2024-08-11",
+    "eventDate": "2024-07-29",
+    "report": "https://explorer.ooni.org/findings/2024-duckduckgo-search-engine-blocked-in-indonesia",
+    "description": "OONI reported DuckDuckGo restrictions on several Indonesian networks in July 2024. Compare individual networks with the combined results.",
+    "sampleMeasurements": true
+  },
+  {
+    "id": "telegram-in",
+    "domain": "telegram.org",
+    "code": "IN",
+    "country": "India",
+    "since": "2026-06-08",
+    "until": "2026-07-01",
+    "eventDate": "2026-06-16",
+    "report": "https://explorer.ooni.org/findings/2026-india-blocked-telegram-during-exams",
+    "description": "OONI investigated Telegram restrictions during an exam period in India. These measurements cover its website. App tests use a separate method.",
+    "sampleMeasurements": true
+  },
+  {
+    "id": "telegram-ke",
+    "domain": "telegram.org",
+    "code": "KE",
+    "country": "Kenya",
+    "since": "2024-11-01",
+    "until": "2024-12-05",
+    "eventDate": "2024-11-07",
+    "report": "https://explorer.ooni.org/findings/2025-kenya-blocked-telegram-during-the-kcse-2024-exams",
+    "description": "Compare Telegram website tests during the Kenyan exams discussed in OONI’s wider investigation of Telegram access.",
+    "sampleMeasurements": true
+  },
+  {
+    "id": "ooni-cn",
+    "domain": "ooni.org",
+    "code": "CN",
+    "country": "China",
+    "since": "2023-06-25",
+    "until": "2023-07-24",
+    "eventDate": "2023-07-07",
+    "report": "https://explorer.ooni.org/findings/2023-china-started-blocking-ooni",
+    "description": "OONI reported interference with its own website in July 2023. Sparse testing limits what can be inferred about other networks.",
+    "sampleMeasurements": true
+  },
+  {
+    "id": "facebook-bd",
+    "domain": "www.facebook.com",
+    "code": "BD",
+    "country": "Bangladesh",
+    "since": "2024-07-10",
+    "until": "2024-08-10",
+    "eventDate": "2024-07-16",
+    "report": "https://explorer.ooni.org/findings/2024-bangladesh-blocked-facebook-amid-student-protests",
+    "description": "OONI examined Facebook access during student protests in Bangladesh. Compare the days with measurements and the gaps between them.",
+    "sampleMeasurements": true
+  },
+  {
+    "id": "facebook-gn",
+    "domain": "www.facebook.com",
+    "code": "GN",
+    "country": "Guinea",
+    "since": "2026-07-19",
+    "until": "2026-08-22",
+    "eventDate": "2026-07-27",
+    "report": "https://explorer.ooni.org/findings/2026-guinea-blocked-facebook-tiktok-and-youtube",
+    "description": "OONI investigated several platforms in Guinea in July and August 2026. Compare the three websites across the same dates or choose Canada for context.",
+    "sampleMeasurements": true
+  },
+  {
+    "id": "youtube-gn",
+    "domain": "www.youtube.com",
+    "code": "GN",
+    "country": "Guinea",
+    "since": "2026-07-19",
+    "until": "2026-08-22",
+    "eventDate": "2026-07-27",
+    "report": "https://explorer.ooni.org/findings/2026-guinea-blocked-facebook-tiktok-and-youtube",
+    "description": "OONI investigated several platforms in Guinea in July and August 2026. Compare the three websites across the same dates or choose Canada for context.",
+    "sampleMeasurements": true
+  },
+  {
+    "id": "tiktok-gn",
+    "domain": "www.tiktok.com",
+    "code": "GN",
+    "country": "Guinea",
+    "since": "2026-07-19",
+    "until": "2026-08-22",
+    "eventDate": "2026-07-27",
+    "report": "https://explorer.ooni.org/findings/2026-guinea-blocked-facebook-tiktok-and-youtube",
+    "description": "OONI investigated several platforms in Guinea in July and August 2026. Compare the three websites across the same dates or choose Canada for context.",
+    "sampleMeasurements": true
+  },
+  {
+    "id": "twitter-tz",
+    "domain": "twitter.com",
+    "code": "TZ",
+    "country": "Tanzania",
+    "since": "2025-05-10",
+    "until": "2025-06-07",
+    "eventDate": "2025-05-20",
+    "report": "https://explorer.ooni.org/findings/2025-tanzania-blocked-twitterx-again",
+    "description": "OONI examined access to both X hostnames in Tanzania. Each name has its own measurement series.",
+    "sampleMeasurements": true
+  },
+  {
+    "id": "x-tz",
+    "domain": "x.com",
+    "code": "TZ",
+    "country": "Tanzania",
+    "since": "2025-05-10",
+    "until": "2025-06-07",
+    "eventDate": "2025-05-20",
+    "report": "https://explorer.ooni.org/findings/2025-tanzania-blocked-twitterx-again",
+    "description": "OONI examined access to both X hostnames in Tanzania. Each name has its own measurement series.",
+    "sampleMeasurements": true
+  },
+  {
+    "id": "wikipedia-pk-reference-ca",
+    "domain": "www.wikipedia.org",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2023-01-26",
+    "until": "2023-02-12",
+    "description": "Canadian measurements for the same hostname and dates as the Pakistan case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "instagram-tr-reference-ca",
+    "domain": "www.instagram.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2024-07-27",
+    "until": "2024-08-15",
+    "description": "Canadian measurements for the same hostname and dates as the Türkiye case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "twitter-br-reference-ca",
+    "domain": "twitter.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2024-08-24",
+    "until": "2024-09-08",
+    "description": "Canadian measurements for the same hostname and dates as the Brazil case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "deutsche-welle-pk-reference-ca",
+    "domain": "www.dw.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2023-01-10",
+    "until": "2023-01-26",
+    "description": "Canadian measurements for the same hostname and dates as the Pakistan case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "tiktok-np-reference-ca",
+    "domain": "www.tiktok.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2023-11-20",
+    "until": "2023-12-01",
+    "description": "Canadian measurements for the same hostname and dates as the Nepal case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "telegram-et-reference-ca",
+    "domain": "telegram.org",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2023-02-10",
+    "until": "2023-03-01",
+    "description": "Canadian measurements for the same hostname and dates as the Ethiopia case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "archive-id-reference-ca",
+    "domain": "archive.org",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2025-05-20",
+    "until": "2025-06-05",
+    "description": "Canadian measurements for the same hostname and dates as the Indonesia case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "duckduckgo-id-reference-ca",
+    "domain": "duckduckgo.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2024-07-18",
+    "until": "2024-08-11",
+    "description": "Canadian measurements for the same hostname and dates as the Indonesia case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "telegram-in-reference-ca",
+    "domain": "telegram.org",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2026-06-08",
+    "until": "2026-07-01",
+    "description": "Canadian measurements for the same hostname and dates as the India case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "telegram-ke-reference-ca",
+    "domain": "telegram.org",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2024-11-01",
+    "until": "2024-12-05",
+    "description": "Canadian measurements for the same hostname and dates as the Kenya case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "ooni-cn-reference-ca",
+    "domain": "ooni.org",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2023-06-25",
+    "until": "2023-07-24",
+    "description": "Canadian measurements for the same hostname and dates as the China case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "facebook-bd-reference-ca",
+    "domain": "www.facebook.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2024-07-10",
+    "until": "2024-08-10",
+    "description": "Canadian measurements for the same hostname and dates as the Bangladesh case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "facebook-gn-reference-ca",
+    "domain": "www.facebook.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2026-07-19",
+    "until": "2026-08-22",
+    "description": "Canadian measurements for the same hostname and dates as the Guinea case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "youtube-gn-reference-ca",
+    "domain": "www.youtube.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2026-07-19",
+    "until": "2026-08-22",
+    "description": "Canadian measurements for the same hostname and dates as the Guinea case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "tiktok-gn-reference-ca",
+    "domain": "www.tiktok.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2026-07-19",
+    "until": "2026-08-22",
+    "description": "Canadian measurements for the same hostname and dates as the Guinea case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "twitter-tz-reference-ca",
+    "domain": "twitter.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2025-05-10",
+    "until": "2025-06-07",
+    "description": "Canadian measurements for the same hostname and dates as the Tanzania case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "x-tz-reference-ca",
+    "domain": "x.com",
+    "code": "CA",
+    "country": "Canada",
+    "since": "2025-05-10",
+    "until": "2025-06-07",
+    "description": "Canadian measurements for the same hostname and dates as the Tanzania case. Testing volumes and participating networks can differ."
+  },
+  {
+    "id": "github-ca",
+    "country": "Canada",
+    "code": "CA",
+    "domain": "github.com",
+    "days": 31,
+    "description": "Recent website tests from participating Canadian networks. Select an individual network to see how its coverage differs from the combined sample.",
+    "featured": "GitHub in Canada"
+  },
+  {
+    "id": "archive-ca",
+    "country": "Canada",
+    "code": "CA",
+    "domain": "archive.org",
+    "days": 31,
+    "description": "Recent website tests from participating Canadian networks. Select an individual network to see how its coverage differs from the combined sample."
+  },
+  {
+    "id": "reddit-ca",
+    "country": "Canada",
+    "code": "CA",
+    "domain": "www.reddit.com",
+    "days": 31,
+    "description": "Recent website tests from participating Canadian networks. Select an individual network to see how its coverage differs from the combined sample."
+  },
+  {
+    "id": "youtube-ca",
+    "country": "Canada",
+    "code": "CA",
+    "domain": "www.youtube.com",
+    "days": 31,
+    "description": "Recent website tests from participating Canadian networks. Select an individual network to see how its coverage differs from the combined sample."
+  },
+  {
+    "id": "telegram-ca",
+    "country": "Canada",
+    "code": "CA",
+    "domain": "telegram.org",
+    "days": 31,
+    "description": "Recent website tests from participating Canadian networks. Select an individual network to see how its coverage differs from the combined sample."
+  },
+  {
+    "id": "signal-ca",
+    "country": "Canada",
+    "code": "CA",
+    "domain": "signal.org",
+    "days": 31,
+    "description": "Recent website tests from participating Canadian networks. Select an individual network to see how its coverage differs from the combined sample."
+  },
+  {
+    "id": "duckduckgo-ca",
+    "country": "Canada",
+    "code": "CA",
+    "domain": "duckduckgo.com",
+    "days": 31,
+    "description": "Recent website tests from participating Canadian networks. Select an individual network to see how its coverage differs from the combined sample."
+  },
+  {
+    "id": "cbc-ca",
+    "country": "Canada",
+    "code": "CA",
+    "domain": "www.cbc.ca",
+    "days": 31,
+    "description": "Recent website tests from participating Canadian networks. Select an individual network to see how its coverage differs from the combined sample."
+  },
+  {
+    "id": "canada-ca",
+    "country": "Canada",
+    "code": "CA",
+    "domain": "www.canada.ca",
+    "days": 31,
+    "description": "Recent website tests from participating Canadian networks. Select an individual network to see how its coverage differs from the combined sample."
   }
 ]

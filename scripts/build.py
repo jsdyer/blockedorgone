@@ -46,7 +46,35 @@ def aggregate_rows(raw_rows, since, until):
             raise ValueError(f"Unexpected outcome counts for {day}")
         if total:
             rows.append({"date": day, **counts})
+    if len({r["date"] for r in rows}) != len(rows):
+        raise ValueError("Duplicate aggregate date")
     return sorted(rows, key=lambda row: row["date"])
+
+
+def network_rows(raw_rows, totals, since, until):
+    """Retain compact per-ASN evidence only when every daily category reconciles."""
+    groups = {}
+    checks = {}
+    for raw in raw_rows:
+        rows = aggregate_rows([raw], since, until)
+        if not rows:
+            continue
+        row = rows[0]
+        day = row["date"]
+        number = str(raw.get("probe_asn") or 0)
+        if not number.isdigit():
+            raise ValueError("Invalid network number")
+        group = groups.setdefault(number, {})
+        if day in group:
+            raise ValueError("Duplicate network and day")
+        group[day] = [row[key] for key in OUTCOMES]
+        daily = checks.setdefault(day, dict.fromkeys(OUTCOMES, 0))
+        for key in OUTCOMES:
+            daily[key] += row[key]
+    expected = {r["date"]: {k:r[k] for k in OUTCOMES} for r in totals}
+    if checks != expected:
+        raise ValueError("Network breakdown differs from daily totals")
+    return groups
 
 
 def refresh(case, today, captured_at):
@@ -58,6 +86,14 @@ def refresh(case, today, captured_at):
     rows = aggregate_rows(query("aggregation", {
         **filters, "axis_x": "measurement_start_day", "time_grain": "day",
     }), since, until)
+    networks = {}
+    if rows:
+        try:
+            raw = query("aggregation", {**filters, "axis_x": "measurement_start_day",
+                        "time_grain": "day", "axis_y": "probe_asn"})
+            networks = network_rows(raw, rows, since, until)
+        except (OSError, URLError, KeyError, ValueError, TypeError) as error:
+            print(f"{case['id']}: optional network breakdown unavailable ({error})", flush=True)
     examples = []
     if case.get("sampleMeasurements") and rows:
         try:
@@ -69,7 +105,7 @@ def refresh(case, today, captured_at):
                 })
         except (OSError, URLError, KeyError, ValueError, TypeError) as error:
             print(f"{case['id']}: optional example lookup failed ({error})", flush=True)
-    return {"since": since, "until": until, "capturedAt": captured_at, "rows": rows, "examples": examples}
+    return {"since": since, "until": until, "capturedAt": captured_at, "rows": rows, "examples": examples, "networks": networks}
 
 
 def main():

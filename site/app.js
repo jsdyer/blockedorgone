@@ -13,6 +13,110 @@ let activeCase;
 let library = [];
 let rows = [];
 let selected = 0;
+let second, otherRows = [];
+const network = () => byId("network").value;
+const otherNetwork = () => byId("other-network").value;
+const pct = (n, d) => d ? (100 * n / d).toFixed(1) + "%" : "—";
+const netLabel = n => !n ? "All networks" : n === "0" ? "Unlisted network" : "AS" + n;
+const seriesLabel = (c,n) => [c.domain,c.country,netLabel(n)].join(" · ");
+
+function sourceURL(c,n,since=c.since,until=c.until) {
+  const url = new URL(explorerURL(c.domain,c.code,since,until));
+  if (n && n !== "0") url.searchParams.set("probe_asn","AS"+n);
+  return url.toString();
+}
+
+function series(c,n) {
+  const days = new Map(c.rows.map(row => [row.date,row]));
+  const result = [];
+  for (let day=activeCase.since;day<activeCase.until;day=nextDay(day)) {
+    const values = n ? c.networks[n][day] : null;
+    const row = {date:day,ok:0,anomaly:0,confirmed:0,failure:0,outside:day<c.since || day>=c.until};
+    if (values) outcomes.forEach(({key},i) => { row[key]=values[i]; });
+    else if (!n && days.has(day)) Object.assign(row,days.get(day));
+    result.push(row);
+  }
+  return result;
+}
+
+function networkOptions(id,c,wanted) {
+  const picker=byId(id);
+  const networks=Object.entries(c?.networks || {}).map(([n,days])=>({
+    n,total:Object.values(days).flat().reduce((a,b)=>a+b,0)
+  })).sort((a,b)=>b.total-a.total);
+  picker.replaceChildren(new Option(networks.length ? "All networks" : "All networks · breakdown unavailable",""),
+    ...networks.map(({n,total})=>new Option(netLabel(n)+" · "+counts.format(total)+" tests in full period",n)));
+  picker.disabled=!networks.length;
+  if(networks.some(x=>x.n===wanted))picker.value=wanted;
+}
+
+function summaryTable(title,groups) {
+  const wrap=element("div","table-scroll"),table=element("table");
+  table.append(element("caption","",title));
+  const head=table.createTHead().insertRow();
+  for(const text of ["Selection","Days tested","Tests",...outcomes.map(o=>o.label)])head.append(element("th","",text));
+  const body=table.createTBody();
+  for(const [label,days] of groups) {
+    const tr=body.insertRow(),total=days.reduce((sum,r)=>sum+count(r),0);
+    tr.append(element("th","",label));
+    tr.insertCell().textContent=days.filter(count).length+" / "+days.length;
+    tr.insertCell().textContent=counts.format(total);
+    for(const {key} of outcomes) {
+      const n=days.reduce((sum,r)=>sum+r[key],0);
+      tr.insertCell().textContent=total ? counts.format(n)+" · "+pct(n,total) : "—";
+    }
+  }
+  wrap.append(table);return wrap;
+}
+
+function comparisonTotals() {
+  const box=byId("comparison-totals"),event=byId("before-after");
+  box.replaceChildren();event.replaceChildren();
+  if(second) {
+    const common=rows.map((r,i)=>count(r)>0 && count(otherRows[i])>0);
+    const paired=common.filter(Boolean).length;
+    box.append(element("h4","","Compare the same days"),
+      element("p","hint",paired+" UTC days have tests in both selections. These percentages use all tests on those shared days, including failed tests. The charts below retain every day."));
+    if(paired)box.append(summaryTable("Outcomes on shared tested days",[
+      [seriesLabel(activeCase,network()),rows.filter((_,i)=>common[i])],
+      [seriesLabel(second,otherNetwork()),otherRows.filter((_,i)=>common[i])]
+    ]));
+  }
+  if(activeCase.eventDate) {
+    const day=activeCase.eventDate;
+    event.append(element("h4","","Around the reported event"),
+      element("p","hint","First selection only. The split uses the date in OONI’s finding. Changes can also reflect who ran tests."),
+      summaryTable("All tested days in the first period",[
+        ["Before "+day,rows.filter(r=>r.date<day)],["From "+day,rows.filter(r=>r.date>=day)]
+      ]));
+  }
+}
+
+function draw(day) {
+  second=library.find(c=>c.id===byId("compare").value);
+  rows=series(activeCase,network());
+  otherRows=second?series(second,otherNetwork()):[];
+  const target=rows.findIndex(r=>r.date===day);
+  selected=target>=0?target:Math.max(0,rows.findLastIndex(count));
+  byId("other-label").hidden=!second;
+  byId("second-panel").hidden=!second;
+  byId("second-selection").hidden=!second;
+  byId("first-caption").textContent=seriesLabel(activeCase,network());
+  byId("second-caption").textContent=second?seriesLabel(second,otherNetwork()):"";
+  if(second?.eventDate)byId("second-caption").append(" · event marker "+second.eventDate);
+  byId("comparison-note").textContent=second?
+    "Second capture covers "+second.since+" through "+nextDay(second.until,-1)+" UTC. Retrieved "+(second.capturedAt?.slice(0,10)||"date unavailable")+". Grey columns outside that period have no comparable record.":"";
+  byId("dns-now").href="https://coolcode.ca/dnslens/compare-resolvers/#"+new URLSearchParams({host:activeCase.domain,mode:"record",type:"A"});
+  byId("case-link").href=sourceURL(activeCase,network());
+  byId("case-link").textContent=network()==="0"?"Open all networks in OONI ↗":"Open the full period in OONI ↗";
+  showTotals();comparisonTotals();showChart();showTable();showExamples();
+}
+
+function comparisonChanged(wanted) {
+  const c=library.find(item=>item.id===byId("compare").value);
+  networkOptions("other-network",c,wanted);
+}
+
 
 function element(tag, className, label) {
   const node = document.createElement(tag);
@@ -43,10 +147,6 @@ function measurementURL(uid) {
   return `https://explorer.ooni.org/m/${encodeURIComponent(uid)}`;
 }
 
-function caseURL(since = activeCase.since, until = activeCase.until) {
-  return explorerURL(activeCase.domain, activeCase.code, since, until);
-}
-
 function showLegend() {
   const items = [...outcomes, { key: "gap", label: "No measurements" }];
   byId("legend").replaceChildren(...items.map(({ key, label }) => {
@@ -58,7 +158,7 @@ function showLegend() {
 
 function showTotals() {
   const totals = [
-    ["Measurements", rows.reduce((sum, row) => sum + count(row), 0)],
+    ["First selection · tests", rows.reduce((sum, row) => sum + count(row), 0)],
     ["Days tested", `${rows.filter((row) => count(row)).length} / ${rows.length}`],
     ["Anomalies", rows.reduce((sum, row) => sum + row.anomaly, 0)],
     ["Confirmed by OONI", rows.reduce((sum, row) => sum + row.confirmed, 0)],
@@ -70,26 +170,55 @@ function showTotals() {
   }));
 }
 
-function showSelection(focus = false) {
-  const row = rows[selected];
-  byId("selection-date").textContent = dateLabel(row.date);
-  byId("selection-outcomes").textContent = count(row)
-    ? outcomes.filter(({ key }) => row[key]).map(({ key, label }) => `${counts.format(row[key])} ${label.toLowerCase()}`).join(" · ")
-    : activeCase.unavailable ? "No snapshot available for this date." : "No measurements in this snapshot.";
-  byId("day-link").href = caseURL(row.date, nextDay(row.date));
-  const buttons = byId("chart").querySelectorAll("button");
-  buttons.forEach((button, index) => {
-    button.setAttribute("aria-pressed", String(index === selected));
-    button.tabIndex = index === selected ? 0 : -1;
-  });
-  if (focus) buttons[selected].focus();
+function describe(r) {
+  if(r.outside)return "Outside this saved period.";
+  const total=count(r);
+  if(!total)return "No measurements in this selection.";
+  return counts.format(total)+" tests · "+outcomes.filter(({key})=>r[key]).map(({key,label})=>
+    counts.format(r[key])+" "+label.toLowerCase()+" ("+pct(r[key],total)+")").join(" · ");
 }
 
-function showChart() {
-  const chart = byId("chart");
+function showSelection(focusChart) {
+  const row=rows[selected];
+  byId("selection-date").textContent=dateLabel(row.date)+" · "+seriesLabel(activeCase,network());
+  byId("selection-outcomes").textContent=describe(row);
+  byId("day-link").href=sourceURL(activeCase,network(),row.date,nextDay(row.date));
+  byId("day-link").textContent=network()==="0"?"Inspect all networks ↗":"Inspect day in OONI ↗";
+  const other=byId("second-selection");other.replaceChildren();
+  if(second){
+    const r=otherRows[selected],info=element("div");
+    info.append(element("strong","",dateLabel(r.date)+" · "+seriesLabel(second,otherNetwork())),element("p","",describe(r)));
+    other.append(info);
+    if(!r.outside){
+      const a=element("a","",otherNetwork()==="0"?"Inspect all networks ↗":"Inspect day in OONI ↗");
+      a.href=sourceURL(second,otherNetwork(),r.date,nextDay(r.date));other.append(a);
+    }
+  }
+  for(const id of ["chart","second-chart"])byId(id).querySelectorAll("button").forEach((button,i)=>{
+    button.setAttribute("aria-pressed",String(i===selected));button.tabIndex=i===selected?0:-1;
+    if(i===selected && id===focusChart)button.focus();
+  });
+  const input=byId("inspect-day");
+  input.min=activeCase.since;input.max=nextDay(activeCase.until,-1);input.value=row.date;
+  const q=new URLSearchParams({case:activeCase.id,day:row.date,view:byId("view").value,compare:second?.id||"none"});
+  if(network())q.set("asn",network());
+  if(second&&otherNetwork())q.set("otherAsn",otherNetwork());
+  byId("share-view").href="?"+q+"#cases";
+}
+
+function showChart(){
+  const max=Math.max(1,...rows.map(count),...otherRows.map(count));
+  plot("chart",rows,max,activeCase.eventDate);
+  if(second)plot("second-chart",otherRows,max,second.eventDate);
+  else byId("second-chart").replaceChildren();
+  showSelection();
+}
+
+function plot(id,rows,max,eventDate) {
+  const chart=byId(id);
   chart.style.setProperty("--days", rows.length);
   const share = byId("view").value === "share";
-  const max = Math.max(1, ...rows.map(count));
+
   const step = max > 5 ? Math.ceil(max / 10) * 5 : Math.ceil(max / 2);
   const ceiling = share ? 100 : step * 2;
   const axis = element("div", "axis");
@@ -98,9 +227,10 @@ function showChart() {
   const bars = element("div", "bars");
   rows.forEach((row, index) => {
     const total = count(row);
-    const button = element("button", `day${row.date === activeCase.eventDate ? " event" : ""}${total ? "" : " no-data"}`);
+    const button = element("button", `day${row.date === eventDate ? " event" : ""}${total ? "" : " no-data"}`);
     button.type = "button";
-    button.title = `${dateLabel(row.date)} · ${counts.format(total)} ${total === 1 ? "test" : "tests"}`;
+    if(row.outside)button.classList.add("outside");
+    button.title=dateLabel(row.date)+" · "+describe(row);
     button.setAttribute("aria-label", button.title);
     const stack = element("span", "stack");
     stack.setAttribute("aria-hidden", "true");
@@ -122,15 +252,14 @@ function showChart() {
       if (!(event.key in targets)) return;
       event.preventDefault();
       selected = Math.min(rows.length - 1, Math.max(0, targets[event.key]));
-      showSelection(true);
+      showSelection(id);
     });
     bars.append(button);
   });
   const labels = element("div", "axis-dates");
-  const ticks = [0, Math.floor((rows.length - 1) / 2), rows.length - 1];
+  const ticks = new Set([0, Math.floor((rows.length - 1) / 2), rows.length - 1]);
   for (const index of ticks) labels.append(element("span", "", dateLabel(rows[index].date, false)));
   chart.replaceChildren(axis, bars, labels);
-  showSelection();
 }
 
 function showTable() {
@@ -156,7 +285,7 @@ function showTable() {
 
 function showExamples() {
   const list = byId("example-list");
-  const examples = activeCase.examples || [];
+  const examples = (activeCase.examples || []).filter(r=>!network() || String(r.asn).replace(/^AS/i,"")===network());
   byId("examples").hidden = !examples.length;
   list.replaceChildren();
   for (const result of examples) {
@@ -169,19 +298,46 @@ function showExamples() {
   }
 }
 
+function showNetworks(c) {
+  const groups=Object.keys(c.networks||{}).map(n=>[n,series(c,n)]);
+  byId("network-list").hidden=!groups.length;
+  const total=days=>days.reduce((sum,r)=>sum+count(r),0);
+  groups.sort((a,b)=>total(b[1])-total(a[1]));
+  const table=summaryTable("All participating networks in this period",groups).querySelector("table");
+  table.querySelectorAll("tbody th").forEach((cell,i)=>{
+    const n=groups[i][0],button=element("button","",netLabel(n));
+    button.type="button";
+    button.onclick=()=>{
+      byId("network").value=n;
+      draw(rows[selected].date);
+      byId("network-list").open=false;
+      byId("network").focus();
+    };
+    cell.replaceChildren(button);
+  });
+  byId("network-table").replaceChildren(table);
+}
+
 function showCase(caseData) {
   activeCase = caseData;
-  const reported = new Map(caseData.rows.map((row) => [row.date, row]));
-  rows = [];
-  for (let day = caseData.since; day < caseData.until; day = nextDay(day)) {
-    rows.push(reported.get(day) || { date: day, ok: 0, anomaly: 0, confirmed: 0, failure: 0 });
-  }
-  selected = Math.max(0, rows.findIndex((row) => row.date === caseData.eventDate));
-  if (!caseData.eventDate) {
-    rows.forEach((row, index) => { if (count(row)) selected = index; });
-  }
+  showNetworks(caseData);
+  const initial=new URLSearchParams(location.search);
+  const restore=initial.get("case")===caseData.id;
+  const candidates=library.filter(c=>c.since<caseData.until && c.until>caseData.since && c.rows.length)
+    .sort((a,b)=>Number(b.domain===caseData.domain)-Number(a.domain===caseData.domain)||a.country.localeCompare(b.country));
+  const picker=byId("compare");
+  picker.replaceChildren(new Option("No comparison","none"),...candidates.map(c=>new Option(
+    c.id===caseData.id?"Same case · compare two networks":c.domain+" · "+c.country+" · "+c.since,c.id)));
+  const suggested=candidates.find(c=>c.id!==caseData.id&&c.domain===caseData.domain&&c.code==="CA") ||
+    candidates.find(c=>c.id!==caseData.id&&c.domain===caseData.domain);
+  const wanted=(restore?initial.get("compare"):null)||caseData.compare;
+  picker.value=wanted==="none"||candidates.some(c=>c.id===wanted)?wanted:suggested?.id||"none";
+  networkOptions("network",caseData,restore?initial.get("asn"):null);
+  comparisonChanged(restore?initial.get("otherAsn"):null);
+  if(restore&&["share","count"].includes(initial.get("view")))byId("view").value=initial.get("view");
   byId("case-picker").value = caseData.id;
   byId("permalink").href = `?case=${encodeURIComponent(caseData.id)}#cases`;
+  byId("domain-page").hidden = !caseData.rows.length;
   byId("domain-page").href = `./domains/${caseData.domain}/`;
   byId("case-meta").textContent = `${caseData.country} (${caseData.code}) · ${dateLabel(caseData.since)} – ${dateLabel(nextDay(caseData.until, -1))} UTC`;
   byId("case-title").textContent = caseData.domain;
@@ -189,17 +345,20 @@ function showCase(caseData) {
   byId("report-link").hidden = !caseData.report;
   if (caseData.report) byId("report-link").href = caseData.report;
   byId("event-note").hidden = !caseData.eventDate;
-  if (caseData.eventDate) byId("event-note").textContent = `${dateLabel(caseData.eventDate)} · OONI’s reported start of restrictions`;
+  if (caseData.eventDate) byId("event-note").textContent = `${dateLabel(caseData.eventDate)} · Date highlighted in OONI’s finding`;
   const captured = caseData.capturedAt && fullDate.format(new Date(caseData.capturedAt));
   const behind = caseData.days && caseData.until < nextDay(new Date().toISOString().slice(0, 10), -2);
   byId("snapshot").textContent = captured
     ? `${behind ? "Earlier snapshot" : "Data retrieved"} ${captured}${behind ? ". OONI Explorer may have newer results." : " · OONI Web Connectivity"}`
     : "Snapshot unavailable. Check the period in OONI Explorer.";
-  byId("case-link").href = caseURL();
-  showTotals();
-  showChart();
-  showTable();
-  showExamples();
+  draw((restore&&initial.get("day")) || caseData.eventDate);
+  const warnings=[];
+  if(restore&&initial.get("day")&&rows[selected].date!==initial.get("day"))warnings.push("The linked day is outside this capture. Showing an available date.");
+  if(restore&&initial.get("asn")&&network()!==initial.get("asn"))warnings.push("The linked network is unavailable. Showing all networks.");
+  if(restore&&initial.get("otherAsn")&&otherNetwork()!==initial.get("otherAsn"))warnings.push("The linked comparison network is unavailable.");
+  if(wanted&&picker.value!==wanted)warnings.push("The linked comparison period no longer overlaps. Check the selections below.");
+  byId("restore-note").textContent=warnings.join(" ");
+  byId("restore-note").hidden=!warnings.length;
 }
 
 function filterCases(preferred) {
@@ -224,6 +383,7 @@ async function loadCases() {
     const response = await fetch("./snapshots.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     library = await response.json();
+    if(!library.length)throw Error("Empty case library");
     for (const domain of [...new Set(library.map(item => item.domain))].sort()) {
       byId("domain-filter").add(new Option(domain, domain));
     }
@@ -241,7 +401,7 @@ async function loadCases() {
       filterCases();
     });
     showLegend();
-    filterCases(new URLSearchParams(location.search).get("case"));
+    filterCases(new URLSearchParams(location.search).get("case") || library.find(c=>c.default)?.id);
     byId("load-status").hidden = true;
     byId("workspace").hidden = false;
   } catch (error) {
@@ -250,6 +410,24 @@ async function loadCases() {
 }
 
 byId("view").addEventListener("change", showChart);
+byId("compare").onchange=()=>{comparisonChanged();draw(rows[selected].date);};
+for(const id of ["network","other-network"])byId(id).onchange=()=>draw(rows[selected].date);
+byId("inspect-day").onchange=e=>{
+  const i=rows.findIndex(r=>r.date===e.target.value);
+  if(i>=0)selected=i;
+  showSelection();
+};
+byId("download").onclick=()=>{
+  const lines=[["case","hostname","country","probe_asn","utc_day","coverage","ok","anomaly","confirmed","failure","retrieved","source","attribution","licence"]];
+  for(const [c,n,days] of [[activeCase,network(),rows],[second,otherNetwork(),otherRows]]){
+    if(!c)continue;
+    for(const r of days)lines.push([c.id,c.domain,c.code,n||"all",r.date,r.outside?"outside window":count(r)?"tested":"gap",
+      ...outcomes.map(({key})=>count(r)?r[key]:""),c.capturedAt||"",r.outside?"":sourceURL(c,n,r.date,nextDay(r.date)),"Adapted from OONI Web Connectivity","https://creativecommons.org/licenses/by-nc-sa/4.0/"]);
+  }
+  const data=lines.map(line=>line.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([data],{type:"text/csv;charset=utf-8"}));
+  const a=element("a");a.href=url;a.download=activeCase.id+"-daily.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
 const today = new Date().toISOString().slice(0, 10);
 byId("from").value = nextDay(today, -31);
 byId("through").value = nextDay(today, -1);

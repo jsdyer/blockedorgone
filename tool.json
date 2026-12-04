@@ -1,7 +1,7 @@
 {
   "id": "blockedorgone",
   "title": "Blocked or Gone?",
-  "description": "Compare OONI website measurements by domain, country and date, including Wikipedia, Instagram, Discord and independent media.",
+  "description": "Compare website access across countries and individual networks on the same days. Explore OONI findings, inspect daily evidence and export the results.",
   "category": "liminal-tools",
   "tags": [
     "censorship",
@@ -11,7 +11,12 @@
     "Wikipedia",
     "Instagram",
     "Discord",
-    "website access"
+    "website access",
+    "Internet Archive",
+    "GitHub",
+    "Telegram",
+    "DuckDuckGo",
+    "network comparison"
   ],
   "icon": "wifi-off",
   "url": "/blockedorgone/",
@@ -20,7 +25,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "OONI Web Connectivity supplies historical daily counts and linked measurements. Canadian Wikipedia and Discord snapshots refresh daily.",
+    "detail": "OONI Web Connectivity supplies dated outcomes by hostname, country and network. Selected Canadian sites refresh daily.",
     "cadence": "Daily"
   },
   "result_directory": {
