@@ -21,11 +21,11 @@
     <div class="wrap hero">
       <div>
         <h1>Blocked or<br>gone<span>?</span></h1>
-        <p>Was the same website reachable elsewhere that day? Compare OONI tests across countries and individual networks, then open the measurements behind each result.</p>
+        <p>Did a website go down everywhere, or did some networks block it? Compare tests that volunteers ran in different countries on the same day. This page shows saved results. Opening it never tests a site.</p>
         <p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p>
-        <a class="button primary" href="#cases">Explore the cases <span aria-hidden="true">↓</span></a>
+        <a class="button primary" href="#cases">Compare saved tests <span aria-hidden="true">↓</span></a>
       </div>
-      <aside class="hero-note"><span class="pulse" aria-hidden="true"></span><strong>Open Observatory of Network Interference</strong><p>Public Web Connectivity tests run from networks around the world.</p><a href="https://ooni.org/nettest/web-connectivity/">How the tests work ↗</a></aside>
+      <aside class="hero-note"><strong>How recent are these tests?</strong><p><a href="?case=archive-id&amp;day=2025-05-26#day-story">Historical cases</a> keep the dates of a reported disruption and nearby comparison tests.</p><p><a href="?case=github-ca#day-story">Canadian updates</a> cover 31 days. We check daily. The last saved results stay visible if a check fails.</p><p>The Open Observatory of Network Interference (OONI) publishes the tests. <a href="https://ooni.org/nettest/web-connectivity/">How testing works ↗</a></p></aside>
     </div>
   </header>
   <main class="wrap main" id="main">
@@ -37,6 +37,7 @@
       <noscript><p class="notice">Read the domain summaries below without JavaScript, or visit <a href="https://explorer.ooni.org/search">OONI Explorer</a> to browse the source measurements.</p></noscript>
       <div class="workspace" id="workspace" hidden>
         <div class="case-filters">
+          <label>Which tests? <select id="period-filter"><option value="">All saved periods</option><option value="fixed">Historical cases</option><option value="rolling">Canadian daily updates</option><option value="confirmed">Periods with confirmed blocking</option></select></label>
           <label>Website <select id="domain-filter"><option value="">All websites</option></select></label>
           <label>Country <select id="country-filter"><option value="">All countries</option></select></label>
           <label>Measurement period <select id="case-picker"></select></label>
@@ -50,6 +51,15 @@
             <p id="case-description"></p>
             <a id="permalink">Link to this case</a> · <a id="domain-page">Domain evidence</a> <a id="report-link" hidden>Read OONI’s finding ↗</a>
           </div>
+          <section id="day-story" aria-labelledby="story-title" tabindex="-1">
+            <p id="timing"></p>
+            <h4 id="story-title">What happened that day?</h4>
+            <div class="day-tools"><button id="prev" aria-label="Previous day">← Day</button><label>UTC date <input type="date" id="story-day"></label><button id="next" aria-label="Next day">Day →</button></div>
+            <div id="readout" aria-live="polite" aria-atomic="true"></div>
+            <p id="takeaway"></p>
+            <div class="day-tools"><button id="block-day"></button><a href="#daily">See the full timeline ↓</a><a id="share-day">Link to this day</a></div>
+            <details><summary>What counts as a block?</summary><p>OONI marks a test as confirmed when it finds evidence it recognises as blocking, such as a provider’s block page. An anomaly means something unusual happened. An outage or a network error can look similar. A failed test gives no usable verdict.</p><p>A normal result means the test found no sign of interference. A blank day has no tests here. Counts describe tests, and the same person or network can run several. A country label tells you where a test ran. It cannot tell you who ordered a block or whether everyone there saw it.</p></details>
+          </section>
           <p class="notice" id="restore-note" hidden></p><div class="pair-controls">
             <label>First network <select id="network"></select></label>
             <label>Compare on overlapping dates <select id="compare"></select></label>
@@ -61,7 +71,7 @@
           <div class="metrics" id="metrics" aria-label="Period totals"></div>
           <div id="comparison-totals"></div>
           <div class="plot-header">
-            <h4>Daily outcomes</h4>
+            <h4 id="daily" tabindex="-1">Daily outcomes</h4>
             <label class="view-label">Display <select id="view"><option value="share">% of daily tests</option><option value="count">Test count</option></select></label>
           </div>
           <p id="event-note" class="event-note" hidden></p>
@@ -90,7 +100,7 @@
     <section class="lookup" id="lookup" aria-labelledby="lookup-heading">
       <div>
         <h2 id="lookup-heading">Look up any domain</h2>
-        <p>Open a filtered search in OONI Explorer. Only the hostname from a URL is included. The search sends that name and your selected filters to OONI. Browsing the saved charts makes no request to the tested website.</p>
+        <p>Search tests people have already submitted to OONI Explorer. This does not start a new test. Only the hostname from a URL is included. The search sends that name and your selected filters to OONI. Browsing the saved charts makes no request to the tested website.</p>
       </div>
       <form id="lookup-form" action="https://explorer.ooni.org/search">
         <input type="hidden" name="test_name" value="web_connectivity">

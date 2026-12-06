@@ -177,3 +177,32 @@ thead { background: #edf1e2; }
 #network-list summary {font-size:.95rem}
 @media(max-width:600px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.plot-header{align-items:start;flex-direction:column}.case-filters{min-width:0}.chart{grid-template-columns:39px minmax(0,1fr)}.axis{font-size:.62rem}.pair-controls{grid-template-columns:minmax(0,1fr)}}
 .rolling{margin:1rem 0;padding:.85rem 1rem;background:var(--paper);border:1px solid var(--line);border-radius:5px}
+
+.hero {padding-block:clamp(1.5rem,4vw,3.6rem);align-items:center}
+.hero h1 {font-size:clamp(3.3rem,8vw,6rem)}
+.hero-note strong {font-size:1.1rem}
+.hero-note p a {font-size:inherit;font-weight:700}
+.starters {display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.starters a {padding:.38rem .62rem;background:var(--paper);border:1px solid #778770;border-radius:.4rem;line-height:1.5}
+#day-story {margin:1.3rem 0;padding:clamp(.8rem,2vw,1.35rem);background:#eef2e5;border-radius:.65rem;scroll-margin-top:1rem}
+#day-story h4 {font-size:clamp(1.25rem,3vw,1.7rem);margin:.4rem 0}
+#timing {font-size:.93rem;color:#33493a}
+.day-tools {display:flex;flex-wrap:wrap;align-items:center;gap:.55rem 1rem;margin:.8rem 0}
+.day-tools button,.day-tools input {min-height:44px;max-width:100%;padding:.4rem .6rem;background:var(--paper);border:1px solid #688265;border-radius:.35rem}
+.day-tools button:enabled:hover,.starters a:hover {background:var(--lime)}
+.day-tools button:disabled {opacity:.66;cursor:default}
+#readout {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem}
+.day-card {display:flex;flex-direction:column;align-items:start;background:var(--paper);padding:1rem;border:1px solid var(--line);border-radius:.45rem;overflow-wrap:anywhere}
+.day-card strong {font-size:1.2rem}
+.day-card b {font-size:1.11rem;line-height:1.3;margin:.8rem 0}
+.day-card small,.day-card p,.day-card a {font-size:.93rem}
+.day-card a {margin-top:auto;padding-top:.7rem}
+.split {width:100%;display:flex;height:.85rem;overflow:hidden;border-radius:3px;margin:auto 0 .55rem}
+#takeaway,#day-story details p {margin:.9rem 0}
+#day-story details {border-top:1px solid #c0cbbb;padding-top:.8rem}
+#daily {scroll-margin-top:1rem}
+@media(max-width:600px){
+ .case-filters label:nth-child(3){grid-column:auto}
+ .case-filters label:nth-child(4){grid-column:1/-1}
+ .day-tools label {order:-1;width:100%}
+}

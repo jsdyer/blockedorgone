@@ -1,12 +1,14 @@
 # Blocked or Gone?
 
 <!-- coolcode:guide -->
-Compare Internet Archive tests in Indonesia and Canada around May 26, 2025. Choose an individual network or compare two networks in the same case. Shared-day totals use only dates tested on both sides. Open the original OONI measurements or download the daily counts, including coverage gaps.
+On May 26, 2025, OONI confirmed blocking in two of three Internet Archive tests in Indonesia. Nine Canadian tests showed no anomaly. Step through nearby days, jump to another day with confirmed blocking or switch to a Canadian sample that refreshes daily. The page reads saved tests. Choose an individual network or compare two networks in the same case. Shared-day totals use only dates tested on both sides. Open the original OONI measurements or download the daily counts, including coverage gaps.
 <!-- /coolcode:guide -->
 
 [Browse websites](https://coolcode.ca/blockedorgone/domains/) or [browse countries](https://coolcode.ca/blockedorgone/countries/).
 
 Explore OONI Web Connectivity measurements for specific hostnames and UTC periods. The historical library includes matched Canadian observations where tests exist, alongside cases such as Internet Archive access in Indonesia, Telegram in India and several social platforms in Guinea. The rolling Canadian selection includes GitHub, CBC, Canada.ca, the Internet Archive and other websites. Testing the website does not establish the status of its mobile app.
+
+The case filter separates fixed historical periods from rolling samples and can narrow the library to periods containing any confirmed result. The jump button uses confirmed counts in the first selected network. The daily cards distinguish missing tests from failed tests and only compare evidence for the same hostname.
 
 Select a comparison period that overlaps the first. Both charts follow the first period and share one scale. Use the date picker, bars or arrow keys to inspect a day. The common-day table pools all tests on dates tested on both sides. It includes failed tests in the denominator. The event split covers the first selection only and uses the date highlighted in the linked OONI finding. No comparison establishes causality or national availability.
 

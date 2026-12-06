@@ -1,7 +1,7 @@
 {
   "id": "blockedorgone",
   "title": "Blocked or Gone?",
-  "description": "Compare website access across countries and individual networks on the same days. Explore OONI findings, inspect daily evidence and export the results.",
+  "description": "Was a website blocked or down elsewhere too? Compare saved OONI tests by day, country and network. Historical cases keep fixed dates. Selected Canadian samples refresh daily.",
   "category": "liminal-tools",
   "tags": [
     "censorship",
@@ -16,7 +16,10 @@
     "GitHub",
     "Telegram",
     "DuckDuckGo",
-    "network comparison"
+    "network comparison",
+    "website blocking",
+    "internet censorship",
+    "website outage"
   ],
   "icon": "wifi-off",
   "url": "/blockedorgone/",
@@ -30,6 +33,7 @@
   },
   "result_directory": {
     "path": "domains/",
-    "title": "OONI website measurement directory"
+    "title": "OONI website measurement directory",
+    "additional_paths": ["countries/"]
   }
 }

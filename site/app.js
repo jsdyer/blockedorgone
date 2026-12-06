@@ -105,7 +105,7 @@ function draw(day) {
   byId("second-caption").textContent=second?seriesLabel(second,otherNetwork()):"";
   if(second?.eventDate)byId("second-caption").append(" · event marker "+second.eventDate);
   byId("comparison-note").textContent=second?
-    "Second capture covers "+second.since+" through "+nextDay(second.until,-1)+" UTC. Retrieved "+(second.capturedAt?.slice(0,10)||"date unavailable")+". Grey columns outside that period have no comparable record.":"";
+    (second.days?"Second selection · daily updates from ":"Second selection · historical tests from ")+second.since+" through "+nextDay(second.until,-1)+" UTC. Retrieved "+(second.capturedAt?.slice(0,10)||"date unavailable")+". Grey columns outside that period have no comparable record.":"";
   byId("dns-now").href="https://coolcode.ca/dnslens/compare-resolvers/#"+new URLSearchParams({host:activeCase.domain,mode:"record",type:"A"});
   byId("case-link").href=sourceURL(activeCase,network());
   byId("case-link").textContent=network()==="0"?"Open all networks in OONI ↗":"Open the full period in OONI ↗";
@@ -178,6 +178,61 @@ function describe(r) {
     counts.format(r[key])+" "+label.toLowerCase()+" ("+pct(r[key],total)+")").join(" · ");
 }
 
+function dailyCard(c,n,r){
+  const total=count(r), card=element("div","day-card");
+  card.append(element("strong","",c.country+" · "+(n?netLabel(n):"Tested networks")),element("small","",c.domain));
+  if(!total){
+    card.append(element("b","",r.outside?"Outside this period":"No tests saved for this day"));
+    return card;
+  }
+  const headline=r.confirmed ? "Blocking confirmed in "+counts.format(r.confirmed)+" of "+counts.format(total)+" tests"
+    : r.anomaly ? "Unusual results, no confirmed block"
+    : r.ok ? (r.failure?"No anomaly in completed tests":"No sign of blocking in these tests")
+    : "Every test failed";
+  card.append(element("b","",headline));
+  const strip=element("div","split");
+  strip.setAttribute("aria-hidden","true");
+  const labels={ok:"without an anomaly",anomaly:"unusual",confirmed:"confirmed blocked",failure:"failed"};
+  const parts=[];
+  for(const {key} of outcomes){
+    if(!r[key])continue;
+    const segment=element("span");
+    segment.style.flex=String(r[key]);segment.style.background="var(--"+key+")";
+    strip.append(segment);
+    parts.push(counts.format(r[key])+" "+labels[key]);
+  }
+  const link=element("a","",n==="0"?"All networks in OONI ↗":"Inspect tests in OONI ↗");
+  link.href=sourceURL(c,n,r.date,nextDay(r.date));
+  card.append(strip,element("p","",parts.join(" · ")),link);
+  return card;
+}
+
+function explainDay(){
+  const r=rows[selected],other=otherRows[selected],box=byId("readout");
+  byId("story-title").textContent="What did the tests show on "+dateLabel(r.date)+"?";
+  box.replaceChildren(dailyCard(activeCase,network(),r));
+  if(second)box.append(dailyCard(second,otherNetwork(),other));
+  let note="These results describe the tested networks on this day. Access can vary within a country and change over time.";
+  if(!count(r))note="There is no first result to interpret on this date. Try a neighbouring day or another network.";
+  else if(second && !count(other))note="There is no matching test on the other side for this date.";
+  else if(second && second.domain!==activeCase.domain)note="These are different website names. Choose the same name on both sides to check whether it worked elsewhere.";
+  else if(second && activeCase.id===second.id && network()===otherNetwork())note="Both sides show the same selection. Choose two different networks below.";
+  else if(second && ((r.confirmed && other.ok)||(other.confirmed && r.ok)))
+    note="OONI saw evidence of blocking and also recorded normal results for this website on the same day. That weighs against an all-day worldwide outage. It does not establish a nationwide ban.";
+  else if(second && !r.confirmed && !other.confirmed)note="Neither selection has a confirmed block that day. Unusual or failed tests alone cannot settle the cause.";
+  byId("takeaway").textContent=note;
+  const input=byId("story-day");
+  input.min=activeCase.since;input.max=nextDay(activeCase.until,-1);input.value=r.date;
+  byId("prev").disabled=selected===0;byId("next").disabled=selected===rows.length-1;
+  const hits=rows.flatMap((v,i)=>v.confirmed?[i]:[]);
+  const jump=byId("block-day");
+  jump.disabled=!hits.length||(hits.length===1&&hits[0]===selected);
+  jump.textContent=!hits.length?"No confirmed days in first selection":jump.disabled?"Only confirmed day in first selection":
+    "Jump to "+(hits.some(i=>i>selected)?"next":"first")+" confirmed day ("+hits.length+" in first selection)";
+  jump.onclick=()=>{selected=hits.find(i=>i>selected)??hits[0];showSelection();};
+  byId("share-day").href=byId("share-view").href.split("#")[0]+"#day-story";
+}
+
 function showSelection(focusChart) {
   const row=rows[selected];
   byId("selection-date").textContent=dateLabel(row.date)+" · "+seriesLabel(activeCase,network());
@@ -204,6 +259,7 @@ function showSelection(focusChart) {
   if(network())q.set("asn",network());
   if(second&&otherNetwork())q.set("otherAsn",otherNetwork());
   byId("share-view").href="?"+q+"#cases";
+  explainDay();
 }
 
 function showChart(){
@@ -351,6 +407,9 @@ function showCase(caseData) {
   byId("snapshot").textContent = captured
     ? `${behind ? "Earlier snapshot" : "Data retrieved"} ${captured}${behind ? ". OONI Explorer may have newer results." : " · OONI Web Connectivity"}`
     : "Snapshot unavailable. Check the period in OONI Explorer.";
+  byId("timing").textContent=(caseData.days?"Daily update · "+caseData.days+"-day window":"Historical case · fixed dates")+
+    " · "+(captured?"Results saved "+captured+" UTC":"No saved retrieval date")+
+    (behind?". This copy is older than the usual window. Check OONI for newer tests.":". These are saved measurements.");
   draw((restore&&initial.get("day")) || caseData.eventDate);
   const warnings=[];
   if(restore&&initial.get("day")&&rows[selected].date!==initial.get("day"))warnings.push("The linked day is outside this capture. Showing an available date.");
@@ -364,14 +423,16 @@ function showCase(caseData) {
 function filterCases(preferred) {
   const domain = byId("domain-filter").value;
   const country = byId("country-filter").value;
-  const results = library.filter(item => (!domain || item.domain === domain) && (!country || item.code === country));
+  const kind=byId("period-filter").value;
+  const matches=item=>!kind || (kind==="rolling"?!!item.days:kind==="fixed"?!item.days:item.rows.some(r=>r.confirmed));
+  const results = library.filter(item => matches(item) && (!domain || item.domain === domain) && (!country || item.code === country));
   const picker = byId("case-picker");
   picker.replaceChildren(...results.map(item => new Option(
     `${item.domain} · ${item.country} · ${item.days ? "Rolling " + item.days + " days" : dateLabel(item.since)}`, item.id
   )));
   picker.disabled = !results.length;
   byId("case-panel").hidden = !results.length;
-  byId("clear-filters").disabled = !domain && !country;
+  byId("clear-filters").disabled = !domain && !country && !kind;
   byId("filter-summary").textContent = results.length
     ? `${results.length} saved ${results.length === 1 ? "period" : "periods"} match these filters.`
     : "No saved periods match these filters. Clear a filter or try the OONI lookup below.";
@@ -391,11 +452,12 @@ async function loadCases() {
     for (const country of [...countries.keys()].sort()) {
       byId("country-filter").add(new Option(country, countries.get(country)));
     }
-    for (const id of ["domain-filter", "country-filter"]) {
+    for (const id of ["domain-filter", "country-filter", "period-filter"]) {
       byId(id).addEventListener("change", () => filterCases(activeCase?.id));
     }
     byId("case-picker").addEventListener("change", () => showCase(library.find(item => item.id === byId("case-picker").value)));
     byId("clear-filters").addEventListener("click", () => {
+      byId("period-filter").value = "";
       byId("domain-filter").value = "";
       byId("country-filter").value = "";
       filterCases();
@@ -404,6 +466,7 @@ async function loadCases() {
     filterCases(new URLSearchParams(location.search).get("case") || library.find(c=>c.default)?.id);
     byId("load-status").hidden = true;
     byId("workspace").hidden = false;
+    if(["#day-story","#daily"].includes(location.hash))byId(location.hash.slice(1)).scrollIntoView({behavior:"instant"});
   } catch (error) {
     byId("load-status").textContent = "The snapshots could not be loaded. The OONI lookup below is still available.";
   }
@@ -412,7 +475,9 @@ async function loadCases() {
 byId("view").addEventListener("change", showChart);
 byId("compare").onchange=()=>{comparisonChanged();draw(rows[selected].date);};
 for(const id of ["network","other-network"])byId(id).onchange=()=>draw(rows[selected].date);
-byId("inspect-day").onchange=e=>{
+byId("prev").onclick=()=>{if(selected>0){selected--;showSelection();}};
+byId("next").onclick=()=>{if(selected<rows.length-1){selected++;showSelection();}};
+byId("story-day").onchange=byId("inspect-day").onchange=e=>{
   const i=rows.findIndex(r=>r.date===e.target.value);
   if(i>=0)selected=i;
   showSelection();

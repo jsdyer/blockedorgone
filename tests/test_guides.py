@@ -26,6 +26,8 @@ class DomainGuideTests(unittest.TestCase):
             guide = (dist / "domains/example.org/index.html").read_text()
             self.assertEqual(guide.count("No measurements</td>"), 2)
             self.assertIn("4 measurements", guide)
+            self.assertIn("Historical case", guide)
+            self.assertIn("cannot tell you whether a site works today", guide)
             self.assertIn("A &amp; B", guide)
             self.assertIn("probe_cc=BR", guide)
             self.assertIn("case=first#cases", guide)

@@ -11,6 +11,12 @@ SOURCE = "https://explorer.ooni.org/search?"
 OUTCOMES = (("ok", "No anomaly"), ("anomaly", "Anomaly"), ("confirmed", "Confirmed by OONI"), ("failure", "Failed test"))
 
 
+def timing(case):
+    if case.get("days"):
+        return f'Saved {case["days"]}-day window. We check daily and retain the last available copy if a check fails.'
+    return 'Historical case. The test dates stay fixed even when we retrieve the records again.'
+
+
 def case_section(case):
     since = date.fromisoformat(case["since"])
     until = date.fromisoformat(case["until"])
@@ -32,7 +38,7 @@ def case_section(case):
     capture = escape(case["capturedAt"][:10])
     data = " · ".join(f"{totals[key]:,} {label.lower()}" for key, label in OUTCOMES)
     return f'''<section class="panel"><h2>{escape(case["country"])} · {since} through {through}</h2>
-<p>{escape(case["description"])}</p><p><a href="../../countries/{case["code"].lower()}/">More evidence from {escape(case["country"])}</a></p><p><strong>{sum(totals.values()):,} measurements</strong> on {len(measured)} of {period_days} UTC days. Retrieved {capture} UTC.</p>
+<p><strong>{timing(case)}</strong></p><p>{escape(case["description"])}</p><p><a href="../../countries/{case["code"].lower()}/">More evidence from {escape(case["country"])}</a></p><p><strong>{sum(totals.values()):,} measurements</strong> on {len(measured)} of {period_days} UTC days. Retrieved {capture} UTC.</p>
 <p>{data}</p><details class="table-details"><summary>Daily counts and gaps</summary><div class="table-scroll"><table><caption>{escape(case["domain"])} in {escape(case["country"])} (UTC)</caption><thead><tr><th scope="col">Date</th>{headers}</tr></thead><tbody>{"".join(items)}</tbody></table></div></details>
 <p><a href="../../?case={escape(case["id"], quote=True)}#cases">Open the interactive chart</a> · <a href="{escape(url, quote=True)}">View source measurements</a>{report}</p></section>'''
 
@@ -61,7 +67,7 @@ def country_guides(dist, cases, sitemap):
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body>
 <header class="masthead"><nav class="top wrap"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{depth}">Blocked or Gone?</a></nav></header>
 <main class="wrap main evidence"><h1>{title}</h1><p>{description}</p>
-<p>Tests come from participating networks. Sampling varies by website and date. A failed test, an anomaly or a missing day cannot establish that a site was blocked. Confirmed counts use OONI’s classification.</p>
+<p>These are saved tests from participating networks. Opening this page never tests a site. Sampling varies by website and date. A failed test, an anomaly or a missing day cannot establish that a site was blocked. Confirmed counts use OONI’s classification.</p>
 {content}<p><a href="{depth}countries/">Browse countries</a> · <a href="{depth}domains/">Browse websites</a></p>
 <p>Adapted daily counts © Open Observatory of Network Interference (OONI), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://ooni.org/nettest/web-connectivity/">Method</a>.</p>
 </main></body></html>''', encoding="utf8")
@@ -88,7 +94,7 @@ def country_guides(dist, cases, sitemap):
             pair_links = " · ".join(links)
             query = escape(urlencode({"case":c["id"]}))
             parts.append(f'''<section class="panel"><h2>{domain} · {c["since"]} through {through} UTC</h2>
-<p>{escape(c["description"])}</p><p><strong>{total:,} tests on {len(c["rows"])} of {length} days</strong> · retrieved {escape(c["capturedAt"][:10])} UTC</p>
+<p><strong>{timing(c)}</strong></p><p>{escape(c["description"])}</p><p><strong>{total:,} tests on {len(c["rows"])} of {length} days</strong> · retrieved {escape(c["capturedAt"][:10])} UTC</p>
 <p>{counts}</p><p><a href="../../?{query}#cases">Explore days and networks</a> · <a href="../../domains/{domain}/">Source evidence</a></p><p>{pair_links}</p></section>''')
         publish(code, f"Website access measurements in {name}", f"Explore {len(periods)} saved OONI periods in {name}. Compare daily results, coverage gaps and available network observations.", "".join(parts))
     publish("", "Website access evidence by country", "Choose a country for saved OONI measurements and comparisons covering the same website and dates.", "<ul>"+"".join(directory)+"</ul>")
@@ -134,7 +140,7 @@ def write_guides(dist, cases):
         html = f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · CoolCode</title><meta name="description" content="{description}"><link rel="canonical" href="{canonical}"><link rel="stylesheet" href="../../styles.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body><header class="masthead"><nav class="top wrap"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="../../">Blocked or Gone?</a></nav></header>
-<main class="wrap main evidence"><h1>{title}</h1><p>Each period covers tests contributed by participating networks. An anomaly can reflect interference, a network error or a site outage. Days without measurements have no observed outcome.</p>
+<main class="wrap main evidence"><h1>{title}</h1><p>These saved tests describe participating networks on the dates shown. They cannot tell you whether a site works today. An anomaly can reflect interference, a network error or a site outage. Days without measurements have no observed outcome.</p>
 {sections}<p>Data and adapted counts © Open Observatory of Network Interference (OONI), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://ooni.org/nettest/web-connectivity/">How OONI tests web connectivity</a>.</p>
 <p><a href="../">Browse other websites</a></p></main></body></html>'''
         destination = dist / route
@@ -151,7 +157,8 @@ def write_guides(dist, cases):
     (dist / "domains/index.html").write_text(directory_html, encoding="utf8")
     country_guides(dist, cases, sitemap)
     ElementTree.ElementTree(sitemap).write(dist / "sitemap.xml", encoding="utf-8", xml_declaration=True)
-    summary = f"{period_count} saved measurement periods across {len(groups)} websites and {len(countries)} countries. Filter by website or country to compare dates and outcomes."
+    rolling_count = sum(bool(c.get("days")) for periods in groups.values() for c in periods)
+    summary = f"{period_count-rolling_count} historical periods and {rolling_count} regularly updated samples across {len(groups)} websites and {len(countries)} countries. Choose a case to see where tests ran and what happened."
     guides = f'<section class="domain-guides" id="saved-domains"><h2>Browse evidence by website</h2><p><a href="./countries/">Browse evidence by country</a></p><ul>{"".join(links)}</ul><a href="./domains/">Browse websites and measurement periods</a></section>'
     path = dist / "index.html"
     page = path.read_text(encoding="utf8").replace("<!-- coverage-summary -->", summary).replace("<!-- domain-guides -->", guides)
@@ -162,8 +169,8 @@ def write_guides(dist, cases):
             args = {"case":c["id"],"view":"share"}
             if c.get("compare") in ids:
                 args["compare"] = c["compare"]
-            featured.append(f'<a href="?{escape(urlencode(args))}#cases">{escape(c["featured"])}</a>')
-    page = page.replace("<!-- featured -->", " · ".join(featured))
+            featured.append(f'<a href="?{escape(urlencode(args))}#day-story">{escape(c["featured"])}</a>')
+    page = page.replace("<!-- featured -->", " ".join(featured))
     rolling = []
     for c in sorted(cases,key=lambda item:item.get("domain","")):
         if not c.get("days") or not c.get("rows"):

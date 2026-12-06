@@ -21,6 +21,16 @@ with sync_playwright() as p:
     expect(page.locator('#selection-date')).to_contain_text('Indonesia')
     assert page.locator('#chart button').count()==page.locator('#second-chart button').count()
     assert page.locator('#chart button[aria-pressed=true]').count()==1
+    expect(page.locator('#timing')).to_contain_text('Historical case')
+    expect(page.locator('#readout')).to_contain_text('Blocking confirmed in 2 of 3 tests')
+    expect(page.locator('#readout')).to_contain_text('9 without an anomaly')
+    expect(page.locator('#takeaway')).to_contain_text('worldwide outage')
+    page.click('#prev')
+    expect(page.locator('#readout')).to_contain_text('No tests saved')
+    page.click('#block-day')
+    expect(page.locator('#story-day')).to_have_value('2025-05-26')
+    page.click('#next')
+    expect(page.locator('#inspect-day')).to_have_value('2025-05-27')
     page.locator('#inspect-day').fill('2025-05-25')
     expect(page.locator('#selection-outcomes')).to_contain_text('No measurements')
     with page.expect_download() as download:
@@ -41,8 +51,15 @@ with sync_playwright() as p:
     assert 'probe_asn=AS'+first in page.locator('#day-link').get_attribute('href')
     page.locator('#second-chart button[aria-pressed=true]').press('ArrowRight')
     expect(page.locator('#inspect-day')).to_have_value('2025-05-26')
+    page.locator('#period-filter').select_option('confirmed')
+    assert page.locator('#case-picker option[value="archive-id"]').count()==1
+    page.locator('#period-filter').select_option('rolling')
+    assert page.locator('#case-picker option[value="archive-id"]').count()==0
     page.locator('#country-filter').select_option('CA')
     page.locator('#case-picker').select_option('github-ca')
+    expect(page.locator('#case-title')).to_have_text('github.com')
+    expect(page.locator('#timing')).to_contain_text('31-day window')
+    page.goto(page.locator('#share-day').evaluate('a=>a.href'))
     expect(page.locator('#case-title')).to_have_text('github.com')
     page.set_viewport_size({'width':320,'height':760})
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
