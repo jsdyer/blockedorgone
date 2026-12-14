@@ -206,3 +206,17 @@ thead { background: #edf1e2; }
  .case-filters label:nth-child(4){grid-column:1/-1}
  .day-tools label {order:-1;width:100%}
 }
+
+#coverage {padding:1rem 0;scroll-margin-top:.75rem}
+#coverage h4{font-size:1.2rem;margin:.4rem 0}
+.sampling,.sample-days {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.55rem}
+.sampling div,.sample-selection{padding:.8rem;background:var(--cream);border-radius:.4rem;display:grid;gap:.3rem;overflow-wrap:anywhere}
+.sampling strong{font-size:1.25rem}
+.sampling b,.sampling span,.sample-selection span{font-size:.89rem}
+.sample-days{grid-template-columns:repeat(auto-fill,minmax(5rem,1fr));gap:.4rem}
+#coverage .sample-day{padding:.34rem;border:1px solid var(--line);background:white;color:var(--ink);font-size:.84rem;border-radius:.4rem;display:grid;gap:.2rem;text-align:center}
+#coverage .sample-day span{background:#deeee2;border-radius:.25rem;padding:.17rem;font-variant-numeric:tabular-nums}
+#coverage .sample-day .gap{background:#fff0d1}
+#coverage .sample-day .outside{background:#f0f0ef}
+#coverage .sample-day[aria-pressed=true],#coverage .sample-day:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.sample-selection{margin:.85rem 0}

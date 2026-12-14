@@ -57,6 +57,8 @@
             <div class="day-tools"><button id="prev" aria-label="Previous day">← Day</button><label>UTC date <input type="date" id="story-day"></label><button id="next" aria-label="Next day">Day →</button></div>
             <div id="readout" aria-live="polite" aria-atomic="true"></div>
             <p id="takeaway"></p>
+            <p class="hint"><a href="#coverage">Check how many days and networks were tested ↓</a></p>
+            <p class="hint"><a id="history-year"></a> Domain Biography checks the first website’s history separately. An archived page cannot establish access in either country.</p>
             <div class="day-tools"><button id="block-day"></button><a href="#daily">See the full timeline ↓</a><a id="share-day">Link to this day</a></div>
             <details><summary>What counts as a block?</summary><p>OONI marks a test as confirmed when it finds evidence it recognises as blocking, such as a provider’s block page. An anomaly means something unusual happened. An outage or a network error can look similar. A failed test gives no usable verdict.</p><p>A normal result means the test found no sign of interference. A blank day has no tests here. Counts describe tests, and the same person or network can run several. A country label tells you where a test ran. It cannot tell you who ordered a block or whether everyone there saw it.</p></details>
           </section>
@@ -69,6 +71,7 @@
           <p id="comparison-note" class="hint"></p>
           <details id="network-list"><summary>Compare networks in the first period</summary><p class="hint">Each row covers one tested network over the full period. Select its number to inspect daily results. The number identifies the network where the test ran, regardless of who operates the website.</p><div class="table-scroll" id="network-table"></div></details>
           <div class="metrics" id="metrics" aria-label="Period totals"></div>
+          <section id="coverage" tabindex="-1"></section>
           <div id="comparison-totals"></div>
           <div class="plot-header">
             <h4 id="daily" tabindex="-1">Daily outcomes</h4>

@@ -69,6 +69,70 @@ function summaryTable(title,groups) {
   wrap.append(table);return wrap;
 }
 
+// Compute only over the displayed overlap. A listed ASN can occur on many days.
+function coverage(c,n,seriesRows) {
+  const nets=new Set(),days=seriesRows.filter(r=>!r.outside);
+  const breakdown=Object.entries(c.networks||{}).filter(([key])=>!n||key===n);
+  let unlisted=0;
+  const daily=seriesRows.map(row=>{
+    if(row.outside)return null;
+    let listed=0,unknown=0;
+    for(const [key,totals] of breakdown){
+      const hits=totals[row.date]?.reduce((a,b)=>a+b,0)||0;
+      if(hits && key!=="0"){listed++;nets.add(key);}
+      if(key==="0"){unknown+=hits;unlisted+=hits;}
+    }
+    return {tests:count(row),listed:breakdown.length?listed:null,unknown};
+  });
+  return {daily,size:days.length,tested:days.filter(count).length,
+    total:days.reduce((s,r)=>s+count(r),0),networks:breakdown.length?nets.size:null,unlisted};
+}
+
+function coverageCalendar() {
+  const box=byId("coverage");
+  const choices=[[activeCase,network(),rows]];
+  if(second) choices.push([second,otherNetwork(),otherRows]);
+  const stats=choices.map(([c,n,points])=>coverage(c,n,points));
+  const labels=choices.map(([c,n])=>seriesLabel(c,n));
+  const summary=element("div","sampling");
+  stats.forEach((s,i)=>{
+    const card=element("div");
+    card.append(element("b","",labels[i]),element("strong","",s.tested+" of "+s.size+" days tested"),
+      element("span","",counts.format(s.total)+" tests · "+(s.networks===null?"network count unavailable":s.networks+(s.networks===1?" known network":" known networks"))+
+        (s.unlisted?" · "+counts.format(s.unlisted)+" tests without a network number":"")));
+    summary.append(card);
+  });
+  const calendar=element('div','sample-days');
+  const describe=(d)=>!d?'Outside period':!d.tests?'No tests':counts.format(d.tests)+(d.tests===1?' test':' tests')+
+    (d.listed===null?' · network count unavailable':' · '+d.listed+' known '+(d.listed===1?'network':'networks'))+
+    (d.unknown?' · '+d.unknown+' unlisted':'');
+  rows.forEach((row,i)=>{
+    const button=element("button","sample-day");
+    button.type="button";
+    button.append(element("b","",dateLabel(row.date,false)));
+    const text=[];
+    stats.forEach((s,j)=>{
+      const d=s.daily[i];
+      button.append(element("span",!d?"outside":!d.tests?"gap":"",!d?"Outside":!d.tests?"No tests":counts.format(d.tests)));
+      text.push(labels[j]+" · "+describe(d));
+    });
+    button.setAttribute("aria-label",row.date+" · "+text.join(". "));
+    button.onclick=()=>{selected=i;showSelection();};
+    calendar.append(button);
+  });
+  const note=element("p","hint","Each day shows test counts"+(second?" in selection order, first above second":"")+
+    ". Choose a day for the number of networks. No tests means there is no evidence for that day. Outside means the date falls outside the saved period.");
+  const focus=element("div","sample-selection");focus.id="sample-reading";focus.setAttribute("aria-live","polite");
+  const jump=element("a","","Read outcomes for this day ↑");jump.href="#day-story";
+  const share=element("a","","Link to this comparison");share.id="sample-link";
+  box.replaceChildren(element("h4","","How much testing was there?"),summary,note,calendar,focus,jump," · ",share);
+  box.updateDay=()=>{
+    [...calendar.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)));
+    focus.replaceChildren(element("b","",rows[selected].date+" UTC"),...stats.map((s,i)=>element("span","",labels[i]+" · "+describe(s.daily[selected]))));
+    share.href=byId("share-view").href.split("#")[0]+"#coverage";
+  };
+}
+
 function comparisonTotals() {
   const box=byId("comparison-totals"),event=byId("before-after");
   box.replaceChildren();event.replaceChildren();
@@ -109,7 +173,7 @@ function draw(day) {
   byId("dns-now").href="https://coolcode.ca/dnslens/compare-resolvers/#"+new URLSearchParams({host:activeCase.domain,mode:"record",type:"A"});
   byId("case-link").href=sourceURL(activeCase,network());
   byId("case-link").textContent=network()==="0"?"Open all networks in OONI ↗":"Open the full period in OONI ↗";
-  showTotals();comparisonTotals();showChart();showTable();showExamples();
+  showTotals();comparisonTotals();coverageCalendar();showChart();showTable();showExamples();
 }
 
 function comparisonChanged(wanted) {
@@ -259,6 +323,11 @@ function showSelection(focusChart) {
   if(network())q.set("asn",network());
   if(second&&otherNetwork())q.set("otherAsn",otherNetwork());
   byId("share-view").href="?"+q+"#cases";
+  byId("coverage").updateDay();
+  const yr=row.date.slice(0,4);
+  const history=byId("history-year");
+  history.href="https://coolcode.ca/domain-biography/?"+new URLSearchParams({domain:activeCase.domain,from:yr,to:yr});
+  history.textContent="Look up "+activeCase.domain+" in the "+yr+" web archive →";
   explainDay();
 }
 
@@ -466,7 +535,7 @@ async function loadCases() {
     filterCases(new URLSearchParams(location.search).get("case") || library.find(c=>c.default)?.id);
     byId("load-status").hidden = true;
     byId("workspace").hidden = false;
-    if(["#day-story","#daily"].includes(location.hash))byId(location.hash.slice(1)).scrollIntoView({behavior:"instant"});
+    if(["#day-story","#daily","#coverage"].includes(location.hash))byId(location.hash.slice(1)).scrollIntoView({behavior:"instant"});
   } catch (error) {
     byId("load-status").textContent = "The snapshots could not be loaded. The OONI lookup below is still available.";
   }

@@ -1,6 +1,8 @@
 # Blocked or Gone?
 
 <!-- coolcode:guide -->
+Compare the number of tests and participating networks on each day. Select a date to check how many networks the results represent, share that day or send the first public hostname and year to Domain Biography to look for archived pages.
+
 On May 26, 2025, OONI confirmed blocking in two of three Internet Archive tests in Indonesia. Nine Canadian tests showed no anomaly. Step through nearby days, jump to another day with confirmed blocking or switch to a Canadian sample that refreshes daily. The page reads saved tests. Choose an individual network or compare two networks in the same case. Shared-day totals use only dates tested on both sides. Open the original OONI measurements or download the daily counts, including coverage gaps.
 <!-- /coolcode:guide -->
 
@@ -13,6 +15,8 @@ The case filter separates fixed historical periods from rolling samples and can 
 Select a comparison period that overlaps the first. Both charts follow the first period and share one scale. Use the date picker, bars or arrow keys to inspect a day. The common-day table pools all tests on dates tested on both sides. It includes failed tests in the denominator. The event split covers the first selection only and uses the date highlighted in the linked OONI finding. No comparison establishes causality or national availability.
 
 The link beside the CSV button includes the selected networks, case IDs, day and display mode. Rolling links follow the current capture. Save a CSV to preserve the observed values. Empty counts mean there were no measurements or that the day fell outside the period, as identified in the coverage column. A measured zero remains zero.
+
+[Compare the Internet Archive samples](https://coolcode.ca/blockedorgone/?case=archive-id&compare=archive-id-reference-ca&day=2025-05-25#coverage). The coverage calendar counts days with any test (including failures) and distinct known network numbers over the displayed days within each source period. Network 0 stays unlisted. When breakdowns are unavailable, the count remains unknown. The optional Domain Biography link carries the first saved hostname and selected year into a separate historical lookup. Archive captures cannot establish local access.
 
 Filtering runs locally against saved public aggregates. Opening a source link or submitting a lookup sends the selected parameters to OONI. The form extracts the hostname from a URL. DNS Lens receives the hostname for a separate optional current lookup. The page never connects to a tested site.
 
