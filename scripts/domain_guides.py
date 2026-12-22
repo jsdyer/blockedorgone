@@ -63,7 +63,7 @@ def country_guides(dist, cases, sitemap):
         dest.mkdir(exist_ok=True)
         (dest / "index.html").write_text(f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} · CoolCode</title>
-<meta name="description" content="{description}"><link rel="canonical" href="{url}"><link rel="stylesheet" href="{depth}styles.css">
+<meta name="description" content="{description}"><link rel="canonical" href="{url}"><link rel="stylesheet" href="{depth}styles.css"><link rel="icon" href="{depth}monitor.svg">
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head><body>
 <header class="masthead"><nav class="top wrap"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{depth}">Blocked or Gone?</a></nav></header>
 <main class="wrap main evidence"><h1>{title}</h1><p>{description}</p>
@@ -138,7 +138,7 @@ def write_guides(dist, cases):
         directory_items.append((domain, f'<section class="panel"><h2><a href="./{domain}/">{domain}</a></h2><ul>{"".join(period_links)}</ul></section>'))
         sections = "".join(case_section(case) for case in periods)
         html = f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · CoolCode</title><meta name="description" content="{description}"><link rel="canonical" href="{canonical}"><link rel="stylesheet" href="../../styles.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
+<title>{title} · CoolCode</title><meta name="description" content="{description}"><link rel="canonical" href="{canonical}"><link rel="stylesheet" href="../../styles.css"><link rel="icon" href="../../monitor.svg"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body><header class="masthead"><nav class="top wrap"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="../../">Blocked or Gone?</a></nav></header>
 <main class="wrap main evidence"><h1>{title}</h1><p>These saved tests describe participating networks on the dates shown. They cannot tell you whether a site works today. An anomaly can reflect interference, a network error or a site outage. Days without measurements have no observed outcome.</p>
 {sections}<p>Data and adapted counts © Open Observatory of Network Interference (OONI), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://ooni.org/nettest/web-connectivity/">How OONI tests web connectivity</a>.</p>
@@ -149,7 +149,7 @@ def write_guides(dist, cases):
     title = "OONI website measurement directory"
     description = "Find saved OONI evidence by hostname, country and measurement period. Open a domain for daily counts, dates without tests and the original sources."
     directory_html = f'''<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title} · CoolCode</title><meta name="description" content="{description}"><link rel="canonical" href="{directory_url}"><link rel="stylesheet" href="../styles.css"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
+<title>{title} · CoolCode</title><meta name="description" content="{description}"><link rel="canonical" href="{directory_url}"><link rel="stylesheet" href="../styles.css"><link rel="icon" href="../monitor.svg"><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
 <body><header class="masthead"><nav class="top wrap"><a href="https://coolcode.ca/">CoolCode.ca</a><a href="../">Blocked or Gone?</a></nav></header>
 <main class="wrap main evidence"><h1>{title}</h1><p>{description}</p><p>{period_count} periods across {len(groups)} websites and {len(countries)} countries. Rolling windows reflect the latest saved check. Historical periods retain their original dates.</p>
 {"".join(item for _, item in sorted(directory_items))}<p>Source: <a href="https://explorer.ooni.org/">OONI Explorer</a>. Adapted measurements © Open Observatory of Network Interference (OONI), <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p></main></body></html>'''

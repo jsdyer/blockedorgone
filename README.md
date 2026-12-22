@@ -6,6 +6,10 @@ Compare the number of tests and participating networks on each day. Select a dat
 On May 26, 2025, OONI confirmed blocking in two of three Internet Archive tests in Indonesia. Nine Canadian tests showed no anomaly. Step through nearby days, jump to another day with confirmed blocking or switch to a Canadian sample that refreshes daily. The page reads saved tests. Choose an individual network or compare two networks in the same case. Shared-day totals use only dates tested on both sides. Open the original OONI measurements or download the daily counts, including coverage gaps.
 <!-- /coolcode:guide -->
 
+**Find a saved case** searches the local library by hostname, country, year or a combination of terms. Select a date in the two-row strip or use the arrow keys. Each day shows confirmed blocking first, followed by an anomaly, a normal result or all failures. Stripes mark a day without tests. The cards give the full distribution.
+
+**Next difference** jumps to a day with a confirmed block and a normal result for the same hostname in two countries or two distinct numbered networks. The tests can be hours apart. This cannot establish a nationwide block. Copy the link to reopen the date, networks and chart settings.
+
 [Browse websites](https://coolcode.ca/blockedorgone/domains/) or [browse countries](https://coolcode.ca/blockedorgone/countries/).
 
 Explore OONI Web Connectivity measurements for specific hostnames and UTC periods. The historical library includes matched Canadian observations where tests exist, alongside cases such as Internet Archive access in Indonesia, Telegram in India and several social platforms in Guinea. The rolling Canadian selection includes GitHub, CBC, Canada.ca, the Internet Archive and other websites. Testing the website does not establish the status of its mobile app.
@@ -21,6 +25,8 @@ The link beside the CSV button includes the selected networks, case IDs, day and
 Filtering runs locally against saved public aggregates. Opening a source link or submitting a lookup sends the selected parameters to OONI. The form extracts the hostname from a URL. DNS Lens receives the hostname for a separate optional current lookup. The page never connects to a tested site.
 
 ## Develop and deploy
+
+Run `node --test tests/evidence.test.cjs` to check search and daily evidence logic. Run `python3 tests/browser_smoke.py` after the offline build with Playwright and Chromium installed for the interaction tests. The local typefaces in `site/fonts` are distributed under the accompanying SIL Open Font Licenses.
 
 ```sh
 python3 scripts/build.py

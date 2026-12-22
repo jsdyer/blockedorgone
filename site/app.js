@@ -173,7 +173,7 @@ function draw(day) {
   byId("dns-now").href="https://coolcode.ca/dnslens/compare-resolvers/#"+new URLSearchParams({host:activeCase.domain,mode:"record",type:"A"});
   byId("case-link").href=sourceURL(activeCase,network());
   byId("case-link").textContent=network()==="0"?"Open all networks in OONI ↗":"Open the full period in OONI ↗";
-  showTotals();comparisonTotals();coverageCalendar();showChart();showTable();showExamples();
+  showTotals();comparisonTotals();coverageCalendar();ribbon();showChart();showTable();showExamples();
 }
 
 function comparisonChanged(wanted) {
@@ -244,31 +244,166 @@ function describe(r) {
 
 function dailyCard(c,n,r){
   const total=count(r), card=element("div","day-card");
-  card.append(element("strong","",c.country+" · "+(n?netLabel(n):"Tested networks")),element("small","",c.domain));
+  const status=dayStatus(r);
+  card.dataset.result=status;
+  const head=element("div","country-line");
+  head.append(element("span","code",c.code),element("strong","",c.country));
+  const meta=element("small","",c.domain+" · "+netLabel(n));
+  card.append(head,meta);
   if(!total){
-    card.append(element("b","",r.outside?"Outside this period":"No tests saved for this day"));
+    card.append(element("b","",r.outside?"Outside this period":"No tests saved for this day"),
+      element("p","hint",r.outside?"The date is outside this selection’s saved window.":"There is no evidence for this date and network."));
     return card;
   }
-  const headline=r.confirmed ? "Blocking confirmed in "+counts.format(r.confirmed)+" of "+counts.format(total)+" tests"
+  const headline=r.confirmed ? "Blocking confirmed in "+counts.format(r.confirmed)+" of "+counts.format(total)+(total===1?" test":" tests")
     : r.anomaly ? "Unusual results, no confirmed block"
     : r.ok ? (r.failure?"No anomaly in completed tests":"No sign of blocking in these tests")
     : "Every test failed";
-  card.append(element("b","",headline));
+  const verdict=element("b","verdict",headline);
   const strip=element("div","split");
   strip.setAttribute("aria-hidden","true");
   const labels={ok:"without an anomaly",anomaly:"unusual",confirmed:"confirmed blocked",failure:"failed"};
-  const parts=[];
+  const parts=element("div","breakdown");
   for(const {key} of outcomes){
     if(!r[key])continue;
-    const segment=element("span");
-    segment.style.flex=String(r[key]);segment.style.background="var(--"+key+")";
+    const segment=element("span",key);
+    segment.style.flex=String(r[key]);
     strip.append(segment);
-    parts.push(counts.format(r[key])+" "+labels[key]);
+    const keyLabel=element("span");
+    keyLabel.append(element("i",key),counts.format(r[key])+" "+labels[key]);
+    parts.append(keyLabel);
   }
-  const link=element("a","",n==="0"?"All networks in OONI ↗":"Inspect tests in OONI ↗");
+  const link=element("a","",n==="0"?"All networks in OONI ↗":"Inspect in OONI ↗");
   link.href=sourceURL(c,n,r.date,nextDay(r.date));
-  card.append(strip,element("p","",parts.join(" · ")),link);
+  const footer=element("div","card-foot");
+  footer.append(element("span","",counts.format(total)+(total===1?" test":" tests")),link);
+  card.append(verdict,strip,parts,footer);
   return card;
+}
+
+// Keep navigation on the same UTC index for the cards, calendar, plots and CSV.
+function ribbon(){
+  const box=byId("ribbon");
+  const pairs=[[activeCase,network(),rows]];
+  if(second) pairs.push([second,otherNetwork(),otherRows]);
+  const dates=contrastDates(activeCase,second,rows,otherRows,network(),otherNetwork());
+  const labels=element("div","ribbon-labels");
+  const grid=element("div","day-grid");
+  grid.style.setProperty("--length",rows.length);
+  for(const [c,n] of pairs)labels.append(element("span","",n?netLabel(n):c.code));
+  rows.forEach((row,i)=>{
+    const cell=element("button","date-cell");
+    cell.type="button";
+    const title=[dateLabel(row.date)+" UTC"];
+    for(const [c,n,values] of pairs){
+      const tile=element("i",dayStatus(values[i]));
+      tile.setAttribute("aria-hidden","true");
+      cell.append(tile);
+      title.push(c.country+" · "+netLabel(n)+" · "+describe(values[i]));
+    }
+    cell.title=title.join(" · ");
+    cell.setAttribute("aria-label",cell.title);
+    cell.onclick=()=>{selected=i;showSelection();};
+    cell.onkeydown=event=>{
+      const targets={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:rows.length-1};
+      if(!Object.hasOwn(targets,event.key))return;
+      event.preventDefault();
+      selected=Math.max(0,Math.min(rows.length-1,targets[event.key]));
+      showSelection();grid.children[selected].focus({preventScroll:true});
+    };
+    grid.append(cell);
+  });
+  const axis=element("div","ribbon-dates");
+  axis.append(element("span","",dateLabel(rows[0].date,false)),element("span","",dateLabel(rows.at(-1).date,false)));
+  box.replaceChildren(labels,grid,axis);
+  const next=byId("contrast"),note=byId("contrast-count");
+  next.hidden=!dates.length;
+  next.onclick=()=>{
+    selected=dates.find(i=>i>selected)??dates[0];
+    showSelection();
+  };
+  box.updateDay=()=>{
+    [...grid.children].forEach((cell,i)=>{
+      cell.setAttribute("aria-pressed",String(i===selected));cell.tabIndex=i===selected?0:-1;
+    });
+    const active=grid.children[selected];
+    if(grid.scrollWidth>grid.clientWidth){
+      grid.scrollLeft=active.offsetLeft+(active.offsetWidth-grid.clientWidth)/2;
+    }
+    next.disabled=dates.length===1 && dates[0]===selected;
+    next.textContent=next.disabled?"Only difference selected":dates.some(i=>i>selected)?"Next difference →":"First difference →";
+    note.textContent=dates.length ? dates.length+(dates.length===1?" day has":" days have")+
+      " a confirmed block on one side and a normal result on the other." :
+      "Each row shows one selection. Pick a day to see every outcome.";
+  };
+}
+
+function installLibrary(){
+  const dialog=byId("library"), input=byId("case-search");
+  const result=byId("case-results");
+  function show(){
+    const found=findSaved(library,input.value);
+    result.replaceChildren();
+    byId("library-total").textContent=found.length?found.length+(found.length===1?" period":" periods"):"No saved cases match. Try another website or country.";
+    for(const c of found){
+      const btn=element("button","choice");
+      btn.type="button";
+      const description=element("span");
+      description.append(element("strong","",c.domain+" · "+c.country),
+        element("small","",dateLabel(c.since)+" – "+dateLabel(nextDay(c.until,-1))));
+      const confirmed=c.rows.filter(r=>r.confirmed).length;
+      const status=element("span","choice-status",c.days?"Canadian sample":confirmed?
+        confirmed+(confirmed===1?" confirmed day":" confirmed days"):"Historical");
+      if(confirmed)status.classList.add("hits");
+      btn.append(description,status);
+      btn.onclick=()=>{
+        dialog.close();
+        for(const key of ["period-filter","domain-filter","country-filter"])byId(key).value="";
+        filterCases(c.id);
+        byId("day-story").focus({preventScroll:true});
+        byId("day-story").scrollIntoView();
+      };
+      result.append(btn);
+    }
+  }
+  byId("browse").onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    input.value="";show();dialog.showModal();
+    input.focus();
+  };
+  byId("close-library").onclick=()=>dialog.close();
+  byId("lookup-more").onclick=()=>dialog.close();
+  input.oninput=show;
+  input.onkeydown=e=>{
+    if(e.key==="ArrowDown"){e.preventDefault();result.firstElementChild?.focus();}
+    if(e.key==="Enter" && result.childElementCount===1)result.firstElementChild.click();
+  };
+  result.onkeydown=e=>{
+    if(!["ArrowUp","ArrowDown"].includes(e.key))return;
+    e.preventDefault();
+    const target=e.key==="ArrowDown"?e.target.nextElementSibling:e.target.previousElementSibling||input;
+    target?.focus();
+  };
+}
+
+function installSharing(){
+  const manual=byId("manual");
+  byId("copy-day").onclick=async()=>{
+    const url=byId("share-day").href;
+    try{
+      await navigator.clipboard.writeText(url);
+      if(url!==byId("share-day").href)return;
+      byId("copy-day").querySelector("span").textContent="Copied";
+      byId("copy-day").dataset.copied="true";
+      byId("copy-status").textContent="Comparison link copied";
+      byId("manual").hidden=true;
+    }catch{
+      if(url!==byId("share-day").href)return;
+      manual.hidden=false;manual.value=url;manual.select();
+      byId("copy-status").textContent="Copy this selected link.";
+    }
+  };
 }
 
 function explainDay(){
@@ -281,6 +416,7 @@ function explainDay(){
   else if(second && !count(other))note="There is no matching test on the other side for this date.";
   else if(second && second.domain!==activeCase.domain)note="These are different website names. Choose the same name on both sides to check whether it worked elsewhere.";
   else if(second && activeCase.id===second.id && network()===otherNetwork())note="Both sides show the same selection. Choose two different networks below.";
+  else if(second && activeCase.code===second.code && (!Number(network())||!Number(otherNetwork())))note="These selections can include the same tests. Choose two distinct numbered networks to compare independent groups.";
   else if(second && ((r.confirmed && other.ok)||(other.confirmed && r.ok)))
     note="OONI saw evidence of blocking and also recorded normal results for this website on the same day. That weighs against an all-day worldwide outage. It does not establish a nationwide ban.";
   else if(second && !r.confirmed && !other.confirmed)note="Neither selection has a confirmed block that day. Unusual or failed tests alone cannot settle the cause.";
@@ -290,9 +426,10 @@ function explainDay(){
   byId("prev").disabled=selected===0;byId("next").disabled=selected===rows.length-1;
   const hits=rows.flatMap((v,i)=>v.confirmed?[i]:[]);
   const jump=byId("block-day");
+  jump.hidden=!hits.length;
   jump.disabled=!hits.length||(hits.length===1&&hits[0]===selected);
-  jump.textContent=!hits.length?"No confirmed days in first selection":jump.disabled?"Only confirmed day in first selection":
-    "Jump to "+(hits.some(i=>i>selected)?"next":"first")+" confirmed day ("+hits.length+" in first selection)";
+  jump.textContent=!hits.length?"No confirmed days in first selection":jump.disabled?"Only confirmed day":
+    (hits.some(i=>i>selected)?"Next":"First")+" confirmed day in "+activeCase.code+" →";
   jump.onclick=()=>{selected=hits.find(i=>i>selected)??hits[0];showSelection();};
   byId("share-day").href=byId("share-view").href.split("#")[0]+"#day-story";
 }
@@ -324,6 +461,12 @@ function showSelection(focusChart) {
   if(second&&otherNetwork())q.set("otherAsn",otherNetwork());
   byId("share-view").href="?"+q+"#cases";
   byId("coverage").updateDay();
+  byId("ribbon").updateDay();
+  byId("copy-day").querySelector("span").textContent="Copy link";
+  delete byId("copy-day").dataset.copied;
+  byId("copy-status").textContent="";
+  byId("manual").hidden=true;
+  byId("ribbon-date").textContent=dateLabel(row.date)+" UTC";
   const yr=row.date.slice(0,4);
   const history=byId("history-year");
   history.href="https://coolcode.ca/domain-biography/?"+new URLSearchParams({domain:activeCase.domain,from:yr,to:yr});
@@ -466,6 +609,11 @@ function showCase(caseData) {
   byId("domain-page").href = `./domains/${caseData.domain}/`;
   byId("case-meta").textContent = `${caseData.country} (${caseData.code}) · ${dateLabel(caseData.since)} – ${dateLabel(nextDay(caseData.until, -1))} UTC`;
   byId("case-title").textContent = caseData.domain;
+  byId("period-label").textContent=caseData.days?"Canadian sample · "+caseData.days+" days":"Historical case";
+  for(const anchor of document.querySelectorAll(".starters a")){
+    if(new URL(anchor.href).searchParams.get("case")===caseData.id)anchor.setAttribute("aria-current","true");
+    else anchor.removeAttribute("aria-current");
+  }
   byId("case-description").textContent = caseData.description;
   byId("report-link").hidden = !caseData.report;
   if (caseData.report) byId("report-link").href = caseData.report;
@@ -502,11 +650,24 @@ function filterCases(preferred) {
   picker.disabled = !results.length;
   byId("case-panel").hidden = !results.length;
   byId("clear-filters").disabled = !domain && !country && !kind;
+  updateFilterToggle();
+  byId("empty").hidden=!!results.length;
   byId("filter-summary").textContent = results.length
-    ? `${results.length} saved ${results.length === 1 ? "period" : "periods"} match these filters.`
-    : "No saved periods match these filters. Clear a filter or try the OONI lookup below.";
+    ? counts.format(results.length)+(results.length===1?" result":" results") : "No matches";
   if (results.length) showCase(results.find(item => item.id === preferred) || results[0]);
 }
+
+function updateFilterToggle(){
+  const toggle=byId("filter-toggle");
+  const count=["period-filter","domain-filter","country-filter"].filter(id=>byId(id).value).length;
+  toggle.textContent=toggle.getAttribute("aria-expanded")==="true"?"Close filters ↑":
+    (count?"Filters ("+count+")":"Filter cases")+" ↓";
+}
+byId("filter-toggle").onclick=event=>{
+  const toggle=event.currentTarget;
+  toggle.setAttribute("aria-expanded",String(toggle.getAttribute("aria-expanded")!=="true"));
+  updateFilterToggle();
+};
 
 async function loadCases() {
   try {
@@ -531,12 +692,16 @@ async function loadCases() {
       byId("country-filter").value = "";
       filterCases();
     });
+    if(byId("library").showModal)installLibrary();
+    installSharing();
     showLegend();
     filterCases(new URLSearchParams(location.search).get("case") || library.find(c=>c.default)?.id);
     byId("load-status").hidden = true;
     byId("workspace").hidden = false;
-    if(["#day-story","#daily","#coverage"].includes(location.hash))byId(location.hash.slice(1)).scrollIntoView({behavior:"instant"});
+    byId("ribbon").updateDay();
+    if(["#day-story","#daily","#coverage","#networks"].includes(location.hash))byId(location.hash.slice(1)).scrollIntoView({behavior:"instant"});
   } catch (error) {
+    console.error(error);
     byId("load-status").textContent = "The snapshots could not be loaded. The OONI lookup below is still available.";
   }
 }

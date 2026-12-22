@@ -1,68 +1,90 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-CA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare website blocking measurements by country, network and UTC day. Inspect OONI evidence, chart matched dates and download daily counts.">
-  <meta name="theme-color" content="#17201c">
-  <title>Internet blocking measurements from OONI · CoolCode</title>
+  <meta name="theme-color" content="#161439">
+  <title>Blocked or Gone? · Internet blocking measurements from OONI · CoolCode</title>
   <link rel="canonical" href="https://coolcode.ca/blockedorgone/">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="icon" href="./monitor.svg">
+  <link rel="preload" as="image" href="./signal.webp">
+  <script src="./evidence.js" defer></script>
   <script src="./app.js" defer></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 </head>
-<body>
+<body data-tool="blockedorgone" data-no-coolcode-discovery>
   <a class="skip" href="#main">Skip to main content</a>
   <header class="masthead">
-    <div class="wrap top">
-      <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
-      <nav aria-label="On this page"><a href="#cases">Case library</a><a href="./countries/">Countries</a><a href="#lookup">Look up a domain</a></nav>
-    </div>
-    <div class="wrap hero">
-      <div>
-        <h1>Blocked or<br>gone<span>?</span></h1>
-        <p>Did a website go down everywhere, or did some networks block it? Compare tests that volunteers ran in different countries on the same day. This page shows saved results. Opening it never tests a site.</p>
-        <p data-coolcode-commitments><small>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></small></p>
-        <a class="button primary" href="#cases">Compare saved tests <span aria-hidden="true">↓</span></a>
-      </div>
-      <aside class="hero-note"><strong>How recent are these tests?</strong><p><a href="?case=archive-id&amp;day=2025-05-26#day-story">Historical cases</a> keep the dates of a reported disruption and nearby comparison tests.</p><p><a href="?case=github-ca#day-story">Canadian updates</a> cover 31 days. We check daily. The last saved results stay visible if a check fails.</p><p>The Open Observatory of Network Interference (OONI) publishes the tests. <a href="https://ooni.org/nettest/web-connectivity/">How testing works ↗</a></p></aside>
+    <div class="hero wrap">
+      <a class="hub" href="https://coolcode.ca/">← CoolCode</a>
+      <p class="kicker"><span class="pulse" aria-hidden="true"></span> Internet access · OONI measurements</p>
+      <h1>Blocked <i>or</i> Gone<span>?</span></h1>
+      <p class="lede">Did a website work somewhere else that day? Compare saved tests across countries and networks.</p>
+      <nav aria-label="Find evidence">
+        <a href="#saved-domains" id="browse" class="button primary"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>Find a saved case</a>
+        <a class="button ghost" href="#lookup">Look up a domain ↓</a>
+      </nav>
     </div>
   </header>
   <main class="wrap main" id="main">
     <section id="cases" aria-labelledby="cases-heading">
-      <div class="section-head"><h2 id="cases-heading">Case library</h2><p><!-- coverage-summary --></p></div>
-      <p class="starters"><!-- featured --></p>
-      <!-- rolling-overview -->
-      <p class="notice" id="load-status" role="status">Loading measurement snapshots…</p>
-      <noscript><p class="notice">Read the domain summaries below without JavaScript, or visit <a href="https://explorer.ooni.org/search">OONI Explorer</a> to browse the source measurements.</p></noscript>
+      <h2 class="sr" id="cases-heading">Case library</h2>
+      <div class="starters"><b>Try a case</b><!-- featured --></div>
+      <p class="notice" id="load-status" role="status">Opening saved OONI measurements…</p>
+      <noscript><style>#load-status{display:none}</style><p class="notice">Read the <a href="./domains/">saved website reports</a> or <a href="./countries/">country reports</a>. Interactive charts need JavaScript.</p></noscript>
       <div class="workspace" id="workspace" hidden>
-        <div class="case-filters">
-          <label>Which tests? <select id="period-filter"><option value="">All saved periods</option><option value="fixed">Historical cases</option><option value="rolling">Canadian daily updates</option><option value="confirmed">Periods with confirmed blocking</option></select></label>
+        <button id="filter-toggle" aria-expanded="false" aria-controls="case-filters" type="button">Filter cases</button>
+        <div class="case-filters" id="case-filters">
+          <label>Show <select id="period-filter"><option value="">All periods</option><option value="fixed">Historical cases</option><option value="rolling">Canadian daily updates</option><option value="confirmed">With confirmed blocking</option></select></label>
           <label>Website <select id="domain-filter"><option value="">All websites</option></select></label>
           <label>Country <select id="country-filter"><option value="">All countries</option></select></label>
-          <label>Measurement period <select id="case-picker"></select></label>
-          <p id="filter-summary" role="status"></p>
-          <button id="clear-filters" type="button">Clear filters</button>
+          <label class="pick"><span>Measurement period <small id="filter-summary" role="status"></small></span><select id="case-picker"></select></label>
+          <button id="clear-filters" type="button">Reset</button>
         </div>
-        <article class="panel" id="case-panel" aria-labelledby="case-title">
-          <div class="panel-intro">
-            <div class="case-meta" id="case-meta"></div>
-            <h3 id="case-title"></h3>
-            <p id="case-description"></p>
-            <a id="permalink">Link to this case</a> · <a id="domain-page">Domain evidence</a> <a id="report-link" hidden>Read OONI’s finding ↗</a>
-          </div>
-          <section id="day-story" aria-labelledby="story-title" tabindex="-1">
-            <p id="timing"></p>
-            <h4 id="story-title">What happened that day?</h4>
-            <div class="day-tools"><button id="prev" aria-label="Previous day">← Day</button><label>UTC date <input type="date" id="story-day"></label><button id="next" aria-label="Next day">Day →</button></div>
+        <p class="notice" id="empty" hidden>No periods match. Reset the filters or <a href="#lookup">search OONI</a>.</p>
+        <article id="case-panel" aria-labelledby="case-title">
+          <section id="day-story" aria-labelledby="story-title" tabindex="-1" class="panel">
+            <div class="panel-intro">
+              <div>
+                <div id="period-label" class="kicker"></div>
+                <h3 id="case-title"></h3>
+                <p id="case-meta"></p>
+              </div>
+              <div class="day-nav">
+                <div class="stepper">
+                  <button id="prev" aria-label="Previous day" title="Previous day">←</button>
+                  <label><span>UTC day</span><input type="date" id="story-day"></label>
+                  <button id="next" aria-label="Next day" title="Next day">→</button>
+                </div>
+                <button type="button" id="copy-day"><svg viewBox="0 0 24 24"><path d="M8 7H5a3 3 0 0 0-3 3v4a3 3 0 0 0 3 3h3m8-10h3a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-3M7 12h10"/></svg><span>Copy link</span></button>
+                <span id="copy-status" role="status" class="sr"></span>
+              </div>
+            </div>
+            <p class="notice" id="restore-note" hidden></p>
+            <input aria-label="Comparison link" readonly id="manual" hidden>
+            <h4 id="story-title" class="sr">What happened that day?</h4>
             <div id="readout" aria-live="polite" aria-atomic="true"></div>
             <p id="takeaway"></p>
-            <p class="hint"><a href="#coverage">Check how many days and networks were tested ↓</a></p>
-            <p class="hint"><a id="history-year"></a> Domain Biography checks the first website’s history separately. An archived page cannot establish access in either country.</p>
-            <div class="day-tools"><button id="block-day"></button><a href="#daily">See the full timeline ↓</a><a id="share-day">Link to this day</a></div>
-            <details><summary>What counts as a block?</summary><p>OONI marks a test as confirmed when it finds evidence it recognises as blocking, such as a provider’s block page. An anomaly means something unusual happened. An outage or a network error can look similar. A failed test gives no usable verdict.</p><p>A normal result means the test found no sign of interference. A blank day has no tests here. Counts describe tests, and the same person or network can run several. A country label tells you where a test ran. It cannot tell you who ordered a block or whether everyone there saw it.</p></details>
+            <div class="strip-head">
+              <h4>Day by day <span id="ribbon-date"></span></h4>
+              <span class="hint">Select a date or use the arrow keys</span>
+            </div>
+            <div id="ribbon" role="group" aria-label="Daily test outcomes by selection"></div>
+            <div class="ribbon-key" aria-label="Daily outcome key">
+              <span><i class="confirmed"></i>Confirmed block</span><span><i class="anomaly"></i>Anomaly</span><span><i class="ok"></i>No anomaly</span><span><i class="failure"></i>Failed</span><span><i class="gap"></i>No tests</span>
+            </div>
+            <div class="jump-row"><span id="contrast-count"></span><button id="contrast" hidden></button><button id="block-day"></button></div>
+            <details class="explain"><summary>How to read these results</summary>
+              <p>Each strip has one row per selection. A day can include several outcomes. The strip shows confirmed blocking first, then anomalies, then normal tests. Grey means every test failed. Stripes mean no measurements. A blank falls outside the saved dates. Select a day for the full breakdown.</p>
+              <p>A difference here means OONI confirmed blocking on one side and found at least one normal test of the same hostname on the other. Tests taken on the same UTC day can be hours apart.</p>
+              <p>OONI marks a test as confirmed when it finds evidence it recognises as blocking, such as a provider’s block page. An anomaly means something unusual happened. An outage or a network error can look similar. A failed test gives no usable verdict.</p><p>A normal result means the test found no sign of interference. A blank day has no tests here. Counts describe tests, and the same person or network can run several. A country label tells you where a test ran. It cannot tell you who ordered a block or whether everyone there saw it.</p></details>
+            <nav class="day-links" aria-label="Case details"><a href="#networks">Change networks</a><a href="#coverage">Test coverage</a><a href="#daily">Charts &amp; CSV</a><a id="share-day">Link to this day</a></nav>
           </section>
-          <p class="notice" id="restore-note" hidden></p><div class="pair-controls">
+          <section class="panel comparison" id="networks">
+          <p class="kicker">Comparison settings</p><h4>Choose networks and dates</h4>
+          <div class="pair-controls">
             <label>First network <select id="network"></select></label>
             <label>Compare on overlapping dates <select id="compare"></select></label>
             <label id="other-label">Second network <select id="other-network"></select></label>
@@ -70,9 +92,14 @@
           <p class="hint">A network number identifies the network running a test. Choose the same case twice to compare two networks. The chart keeps the first period’s dates. A gap means no tests were recorded. Different test volumes and participating networks can change the percentages.</p>
           <p id="comparison-note" class="hint"></p>
           <details id="network-list"><summary>Compare networks in the first period</summary><p class="hint">Each row covers one tested network over the full period. Select its number to inspect daily results. The number identifies the network where the test ran, regardless of who operates the website.</p><div class="table-scroll" id="network-table"></div></details>
+          </section>
+          <section class="panel coverage-panel" aria-label="Coverage and participation">
           <div class="metrics" id="metrics" aria-label="Period totals"></div>
           <section id="coverage" tabindex="-1"></section>
           <div id="comparison-totals"></div>
+          </section>
+          <section class="panel chart-panel" aria-labelledby="daily">
+          <p class="kicker">Charts &amp; data</p>
           <div class="plot-header">
             <h4 id="daily" tabindex="-1">Daily outcomes</h4>
             <label class="view-label">Display <select id="view"><option value="share">% of daily tests</option><option value="count">Test count</option></select></label>
@@ -94,12 +121,33 @@
           <div id="before-after"></div>
           <details class="table-details"><summary>View daily counts as a table</summary><div class="table-scroll" id="table"></div></details>
           <details class="table-details" id="examples" hidden><summary>Open example measurements</summary><ul id="example-list"></ul></details>
+          </section>
+          <section class="panel background" aria-label="Case notes">
+          <h4>About this case</h4><p id="case-description"></p>
+          <p id="timing" data-coolcode-data-date></p>
+          <p><a id="permalink">Link to this case</a> · <a id="domain-page">Domain evidence</a> <a id="report-link" hidden>Read OONI’s finding ↗</a></p>
+          <p><a id="history-year"></a> Domain Biography checks the first website’s history separately. An archived page cannot establish access in either country.</p>
           <p class="hint"><a id="dns-now">Check current answers in DNS Lens</a>. This opens a prefilled name. A lookup there measures present DNS responses separately from the historical OONI tests.</p>
           <footer class="case-footer"><span id="snapshot"></span><a id="case-link">Open the full period in OONI ↗</a></footer>
+          </section>
         </article>
       </div>
     </section>
-    <!-- domain-guides -->
+    <dialog aria-labelledby="library-title" id="library">
+      <div class="dialog-top"><h2 id="library-title">Find a saved case</h2><button type="button" id="close-library" aria-label="Close case search">×</button></div>
+      <p><!-- coverage-summary --></p>
+      <label for="case-search">Website, country or year</label>
+      <input type="search" id="case-search" autocomplete="off" placeholder="Try Discord, Canada or 2025" maxlength="160" autofocus>
+      <p id="library-total" role="status"></p>
+      <div id="case-results"></div>
+      <p class="hint">This search stays in your browser. <a href="#lookup" id="lookup-more">Search other domains in OONI →</a></p>
+    </dialog>
+    <section class="index" aria-label="All saved cases">
+      <p class="kicker">Case library</p>
+      <!-- domain-guides -->
+      <!-- rolling-overview -->
+      <p>Historical cases keep the dates of a reported disruption. Canadian samples cover 31 days. We check daily and keep a saved copy if a check fails. Check the retrieval date for each selection.</p>
+    </section>
     <section class="lookup" id="lookup" aria-labelledby="lookup-heading">
       <div>
         <h2 id="lookup-heading">Look up any domain</h2>
@@ -125,6 +173,7 @@
       </dl>
     </section>
   </main>
+  <p class="wrap commitments" data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a> · <a href="https://ooni.org/nettest/web-connectivity/">How OONI tests websites ↗</a></p>
   <footer class="site-footer"><div class="wrap footer-grid"><a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a><p>Data from the <a href="https://api.ooni.io/">OONI API</a> and © 2020 Open Observatory of Network Interference (OONI). CoolCode reformats selected daily aggregates and links to original measurements. Source data and adapted snapshots are licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p><a href="https://github.com/jsdyer/blockedorgone">View the code ↗</a> <a href="https://coolcode.ca/report/?tool=blockedorgone" referrerpolicy="no-referrer">Report an issue</a></div></footer>
 </body>
 </html>
