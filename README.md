@@ -4,6 +4,7 @@
 Compare the number of tests and participating networks on each day. Select a date to check how many networks the results represent, share that day or send the first public hostname and year to Domain Biography to look for archived pages.
 
 On May 26, 2025, OONI confirmed blocking in two of three Internet Archive tests in Indonesia. Nine Canadian tests showed no anomaly. Step through nearby days, jump to another day with confirmed blocking or switch to a Canadian sample that refreshes daily. The page reads saved tests. Choose an individual network or compare two networks in the same case. Shared-day totals use only dates tested on both sides. Open the original OONI measurements or download the daily counts, including coverage gaps.
+The separate Québec policy record explains Loto-Québec’s December 2026 access decision about proposed gambling-site blocking, without treating it as a network measurement.
 <!-- /coolcode:guide -->
 
 **Find a saved case** searches the local library by hostname, country, year or a combination of terms. Select a date in the two-row strip or use the arrow keys. Each day shows confirmed blocking first, followed by an anomaly, a normal result or all failures. Stripes mark a day without tests. The cards give the full distribution.
@@ -64,3 +65,7 @@ This is an interim mitigation, not a scheduling guarantee: GitHub does not docum
 ## Published freshness
 
 `data-status.json` exposes the oldest `capturedAt` among configured rolling cases. A failed refresh or offline build keeps the retained source date; a missing capture yields `null`. Fixed historical examples are excluded from the daily freshness check.
+
+## Québec policy record
+
+The dedicated policy section summarizes Loto-Québec’s December 22, 2026 access-to-information decision (06122.05.1018): the specific blocking scheme was never implemented, the statutory list under section 260.34 was not prepared, and technical implementation would have rested with ISPs. No responsive documents were held by Loto-Québec. See the [Supreme Court case file 39774](https://www.scc-csc.ca/cases-dossiers/search-recherche/39774/) for judicial history. The personal correspondence and original letter are not included. This is separate from the measured OONI cases and does not prove the absence of other forms of blocking or documents held by others.
